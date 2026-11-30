@@ -102,6 +102,7 @@ message ChartWidgetQueriesTarget {
   ];
 
   string name = 4 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
   ];
 }

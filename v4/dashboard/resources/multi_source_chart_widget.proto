@@ -112,7 +112,8 @@ message MonitoringChartTarget {
   ];
 
   string name = 5 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
   ];
 }
 
@@ -138,7 +139,8 @@ message PrometheusChartTarget {
   ];
 
   string name = 6 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
   ];
 
   // Accepts the minimum step as a raw string.
