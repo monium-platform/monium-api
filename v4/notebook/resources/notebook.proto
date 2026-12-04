@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "annotations/terraform.proto";
 import "google/api/field_behavior.proto";
 import "v4/common/resource_audit.proto";
 import "v4/common/resource_management.proto";
@@ -12,6 +13,8 @@ option java_outer_classname = "NotebookProto";
 option java_package = "monium.api.v4";
 
 message Notebook {
+  option (monium.api.terraform_resource) = true;
+
   string id = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
