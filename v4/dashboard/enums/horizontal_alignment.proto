@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "HorizontalAlignmentProto";
+option java_package = "monium.api.v4";
+
+enum HorizontalAlignment {
+  // Uses left alignment by default.
+  HORIZONTAL_ALIGNMENT_UNSPECIFIED = 0;
+  HORIZONTAL_ALIGNMENT_LEFT = 1;
+  HORIZONTAL_ALIGNMENT_CENTER = 2;
+  HORIZONTAL_ALIGNMENT_RIGHT = 3;
+}

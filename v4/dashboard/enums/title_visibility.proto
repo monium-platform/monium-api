@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "TitleVisibilityProto";
+option java_package = "monium.api.v4";
+
+enum TitleVisibility {
+  TITLE_VISIBILITY_UNSPECIFIED = 0;
+  TITLE_VISIBILITY_VISIBLE = 1;
+  TITLE_VISIBILITY_HIDDEN = 2;
+}

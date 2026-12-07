@@ -19,7 +19,9 @@ import "v4/dashboard/enums/chart_visualization_type.proto";
 import "v4/dashboard/enums/chart_y_axis_position.proto";
 import "v4/dashboard/enums/chart_y_axis_type.proto";
 import "v4/dashboard/enums/fill.proto";
+import "v4/dashboard/enums/horizontal_alignment.proto";
 import "v4/dashboard/enums/table_cell_display_mode.proto";
+import "v4/dashboard/enums/vertical_alignment.proto";
 import "v4/dashboard/resources/bar_chart_settings.proto";
 import "v4/dashboard/resources/table_settings.proto";
 import "v4/dashboard/resources/thresholds.proto";
@@ -240,6 +242,20 @@ message ChartTilesSettings {
   ];
 
   bool show_sparkline = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  TextAlignment text_alignment = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message TextAlignment {
+  HorizontalAlignment horizontal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  VerticalAlignment vertical = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }

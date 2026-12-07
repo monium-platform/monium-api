@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "VerticalAlignmentProto";
+option java_package = "monium.api.v4";
+
+enum VerticalAlignment {
+  // Uses top alignment by default.
+  VERTICAL_ALIGNMENT_UNSPECIFIED = 0;
+  VERTICAL_ALIGNMENT_TOP = 1;
+  VERTICAL_ALIGNMENT_CENTER = 2;
+  VERTICAL_ALIGNMENT_BOTTOM = 3;
+}
