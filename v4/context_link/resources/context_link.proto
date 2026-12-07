@@ -79,6 +79,11 @@ message DashboardContextLink {
   string dashboard_name = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
+
+  // Adds query parameters to the dashboard URL as is, without a prefix; values support `{{expression}}` interpolation.
+  map<string, string> query_parameters = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
 }
 
 message UrlContextLink {
@@ -125,6 +130,9 @@ message InterpolatedDashboardContextLink {
 
   // Supplies the dashboard name displayed in the UI.
   string dashboard_name = 4;
+
+  // Adds interpolated query parameters to the dashboard URL as is, without a prefix.
+  map<string, string> query_parameters = 5;
 }
 
 message InterpolatedUrlContextLink {
