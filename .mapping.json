@@ -1,5 +1,6 @@
 {
   "annotations/experimental.proto":"monium/api/annotations/experimental.proto",
+  "annotations/internal.proto":"monium/api/annotations/internal.proto",
   "annotations/operation_info.proto":"monium/api/annotations/operation_info.proto",
   "annotations/server_validation.proto":"monium/api/annotations/server_validation.proto",
   "annotations/terraform.proto":"monium/api/annotations/terraform.proto",

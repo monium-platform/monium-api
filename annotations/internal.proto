@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package monium.api;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/monium/api";
+option java_multiple_files = true;
+option java_outer_classname = "internalProto";
+option java_package = "monium.api";
+
+// Setting an option to true marks only the annotated declaration as internal.
+// By default, declarations are visible to both audiences.
+// Authorization is enforced separately.
+extend google.protobuf.FileOptions {
+  bool file_internal = 87341;
+}
+
+extend google.protobuf.ServiceOptions {
+  bool service_internal = 87342;
+}
+
+extend google.protobuf.MethodOptions {
+  bool method_internal = 87343;
+}
+
+extend google.protobuf.MessageOptions {
+  bool message_internal = 87344;
+}
+
+extend google.protobuf.FieldOptions {
+  bool field_internal = 87345;
+}
+
+extend google.protobuf.EnumOptions {
+  bool enum_internal = 87346;
+}
+
+extend google.protobuf.EnumValueOptions {
+  bool enum_value_internal = 87347;
+}
