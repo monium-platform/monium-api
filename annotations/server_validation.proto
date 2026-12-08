@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package monium.api;
+
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/monium/api";
+option java_multiple_files = true;
+option java_outer_classname = "ServerValidationProto";
+option java_package = "monium.api";
+
+extend google.protobuf.MethodOptions {
+  repeated string server_validation = 87341;
+}
