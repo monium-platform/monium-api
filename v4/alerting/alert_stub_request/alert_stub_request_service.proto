@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert_stub_request/resources/alert_stub.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertStubRequestServiceProto";
+option java_package = "monium.api.v4";
+
+// Creates template-alert stubs and completes them when concrete resources are known.
+// Returns completed results directly; does not start a background operation.
+service AlertStubRequestService {
+  rpc GetAlertStub(GetAlertStubRequest) returns (AlertStub) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/alertStubs/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc CreateAlertStub(CreateAlertStubRequest) returns (AlertStub) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{alert_stub.project_id}/alertStubs"
+      body: "alert_stub"
+    };
+    option (google.api.method_signature) = "alert_stub";
+  }
+
+  // Creates alerts and removes the stored stub; repeated completion preserves the existing idempotency behavior.
+  rpc CompleteAlertStub(CompleteAlertStubRequest) returns (CompleteAlertStubResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alertStubs/{id}:completeAlertStub"
+      body: "*"
+    };
+  }
+
+  // Creates alerts from inline configuration and resource parameters without storing an intermediate stub.
+  rpc CompleteExtendedAlertStub(CompleteExtendedAlertStubRequest) returns (CompleteExtendedAlertStubResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:completeExtendedAlertStub"
+      body: "*"
+    };
+  }
+}
+
+message GetAlertStubRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CreateAlertStubRequest {
+  // Requires project_id to identify the project where the resource is created.
+  AlertStub alert_stub = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CompleteAlertStubRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Requires at least one resource with nonempty parameter names and values.
+  repeated AlertStubResource resources = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CompleteAlertStubResponse {
+  // Identifies the completed stub, which is no longer stored after successful completion.
+  string id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message CompleteExtendedAlertStubRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Preserves the identity used when creating template alerts; does not identify a stored stub.
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string service_provider_id = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  AlertStubMonitoringConfig stub = 4 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Requires at least one resource with nonempty parameter names and values.
+  repeated AlertStubResource resources = 5 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message CompleteExtendedAlertStubResponse {
+  repeated AlertStubCreatedAlert created_alerts = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

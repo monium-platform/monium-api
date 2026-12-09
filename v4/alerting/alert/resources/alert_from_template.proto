@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "v4/alerting/alert/resources/alert_parameter.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertFromTemplateProto";
+option java_package = "monium.api.v4";
+
+message AlertFromTemplate {
+  string template_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string template_version_tag = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  repeated AlertParameter alert_parameters = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated AlertParameter alert_thresholds = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the evaluation window, subject to the template's limits.
+  google.protobuf.Duration window = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the evaluation delay in whole seconds, subject to the template's limits.
+  google.protobuf.Duration delay = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

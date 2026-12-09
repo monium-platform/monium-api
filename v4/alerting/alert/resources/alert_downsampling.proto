@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/metrics/data/enums/downsampling_gap_filling.proto";
+import "v4/metrics/data/enums/downsampling_grid_aggregation.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertDownsamplingProto";
+option java_package = "monium.api.v4";
+
+// Configures the exact evaluation grid for an alert.
+message AlertDownsampling {
+  oneof mode {
+    // Calculates the grid from the requested point count without stable-grid rounding.
+    int64 exact_max_points = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Specifies the downsampling interval in milliseconds without stable-grid rounding.
+    int64 exact_grid_interval = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Skips downsampling during evaluation.
+    bool disabled = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  DownsamplingGridAggregation grid_aggregation = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  DownsamplingGapFilling gap_filling = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

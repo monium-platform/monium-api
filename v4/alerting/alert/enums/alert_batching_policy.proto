@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertBatchingPolicyProto";
+option java_package = "monium.api.v4";
+
+enum AlertBatchingPolicy {
+  ALERT_BATCHING_POLICY_UNSPECIFIED = 0;
+
+  ALERT_BATCHING_POLICY_ENABLED = 1;
+
+  ALERT_BATCHING_POLICY_DISABLED = 2;
+}

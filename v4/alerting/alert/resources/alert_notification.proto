@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+import "v4/alerting/alert/enums/notification_status.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertNotificationProto";
+option java_package = "monium.api.v4";
+
+message ChannelState {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string channel_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  NotificationStatus status = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Records when notification was last triggered.
+  google.protobuf.Timestamp last_evaluation_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Records when notification was last delivered successfully.
+  google.protobuf.Timestamp last_successful_time = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message NotificationConfig {
+  string channel_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EvaluationStatus notify_about_statuses = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the repeat interval in seconds; zero disables repeated notifications.
+  google.protobuf.Duration repeat_period = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message NotificationStats {
+  int64 unknown = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 success = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 error = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 invalid_request = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 absent_notification_channel = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 retry_error = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 resource_exhausted = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 permission_denied = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 not_subscribed = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

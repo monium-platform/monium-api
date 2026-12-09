@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertModelsProto";
+option java_package = "monium.api.v4";
+
+message AlertTimeseries {
+  // Contains an alias, or an empty string when none is set.
+  string alias = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> labels = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated google.protobuf.Timestamp event_time = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated double values = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DetailedEvaluationStatus {
+  EvaluationStatus status = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> annotations = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message FlapSuppressorSettings {
+  // Specifies the flap suppression window in evaluation ticks; values of at least `2` enable suppression.
+  int32 threshold = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Prioritizes status severity over frequency when selecting the current state.
+  bool use_priority_over_frequency = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets a strict status percentage threshold; zero means 50%. In priority mode applies to recovery to OK.
+  int32 min_status_percentage = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

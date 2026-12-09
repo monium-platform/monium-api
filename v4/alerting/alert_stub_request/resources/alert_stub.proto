@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert/enums/alert_resource_severity.proto";
+import "v4/alerting/alert/resources/alert_notification.proto";
+import "v4/alerting/alert/resources/alert_parameter.proto";
+import "v4/common/resource_audit.proto";
+import "v4/common/resource_management.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertStubProto";
+option java_package = "monium.api.v4";
+
+// Stores the configuration used to create template alerts when resource parameters become available.
+message AlertStub {
+  // Identifies the request and preserves its creation idempotency key.
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string project_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string etag = 3;
+
+  ResourceManagement resource_management = 4;
+
+  string service_provider_id = 5 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Identifies the stored stub operation type.
+  string type = 6 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  AlertStubMonitoringConfig stub = 7 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  ResourceAudit resource_audit = 1000 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+// Uses the project identified by the enclosing request.
+message AlertStubMonitoringConfig {
+  repeated AlertStubAlertConfig alert_configs = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  AlertResourceSeverity severity = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertStubAlertConfig {
+  string alert_template_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  repeated NotificationConfig notification_channels = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated AlertParameter alert_thresholds = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string escalations = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+// Supplies the concrete resource parameters used when instantiating template alerts.
+message AlertStubResource {
+  map<string, string> resource_parameters = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string resource_type = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string resource_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertStubCreatedAlert {
+  string alert_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> resource_parameters = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string template_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool was_created_earlier = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string alert_name = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

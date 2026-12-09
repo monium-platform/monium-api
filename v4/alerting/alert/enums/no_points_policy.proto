@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "NoPointsPolicyProto";
+option java_package = "monium.api.v4";
+
+enum NoPointsPolicy {
+  // Defaults to `NO_POINTS_POLICY_MANUAL` for expression alerts and `NO_POINTS_POLICY_NO_DATA` for threshold alerts.
+  NO_POINTS_POLICY_UNSPECIFIED = 0;
+
+  // Returns `OK` for missing points; applies per series to threshold alerts and to the whole expression alert.
+  NO_POINTS_POLICY_OK = 1;
+
+  // Returns `WARN` for missing points; applies per series to threshold alerts and to the whole expression alert.
+  NO_POINTS_POLICY_WARN = 2;
+
+  // Returns `ALARM` for missing points; applies per series to threshold alerts and to the whole expression alert.
+  NO_POINTS_POLICY_ALARM = 3;
+
+  // Returns `NO_DATA` for missing points; applies per series to threshold alerts and to the whole expression alert.
+  NO_POINTS_POLICY_NO_DATA = 4;
+
+  // Processes time series without replacing missing points.
+  NO_POINTS_POLICY_MANUAL = 5;
+}

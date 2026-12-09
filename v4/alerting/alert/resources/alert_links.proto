@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/common/url_link.proto";
+import "v4/dashboard/resources/dashboard_widgets.proto";
+import "v4/logs/resources/log_link.proto";
+import "v4/traces/resources/trace_link.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertLinksProto";
+option java_package = "monium.api.v4";
+
+message AlertLink {
+  string title = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool open_in_new_tab = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Includes this link in alert notifications.
+  bool send_in_notify = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof type {
+    UrlLink external = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    LinkDashboard dashboard = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    LogLink log = 6 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    TraceLink trace = 7 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message AlertLinkItem {
+  oneof type {
+    AlertLink link = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertLinkGroup group = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message AlertLinkGroup {
+  string title = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated AlertLinkItem items = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

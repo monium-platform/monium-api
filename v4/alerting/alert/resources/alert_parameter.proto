@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertParameterProto";
+option java_package = "monium.api.v4";
+
+message AlertParameter {
+  oneof parameter {
+    AlertDoubleParameter double_value = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertIntegerParameter integer_value = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertTextParameter text_value = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertTextListParameter text_list_value = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertLabelListParameter label_list_value = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message AlertDoubleParameter {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  double value = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertIntegerParameter {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 value = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertTextParameter {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string value = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertTextListParameter {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string values = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message AlertLabelListParameter {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string values = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

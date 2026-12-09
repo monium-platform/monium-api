@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "QueryProto";
+option java_package = "monium.api.v4";
+
+// Configures a named metrics program and its editor state.
+message Query {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string value = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Hides the resulting time series from the response while retaining the result for later calculations.
+  bool hidden = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Stores the query without evaluating it.
+  bool disabled = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects text editing instead of the visual token editor.
+  bool text_mode = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

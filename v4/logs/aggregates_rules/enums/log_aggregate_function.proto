@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LogAggregateFunctionProto";
+option java_package = "monium.api.v4";
+
+enum LogAggregateFunction {
+  LOG_AGGREGATE_FUNCTION_UNSPECIFIED = 0;
+
+  LOG_AGGREGATE_FUNCTION_COUNT = 1;
+
+  LOG_AGGREGATE_FUNCTION_MIN = 2;
+
+  LOG_AGGREGATE_FUNCTION_MAX = 3;
+
+  LOG_AGGREGATE_FUNCTION_SUM = 4;
+
+  LOG_AGGREGATE_FUNCTION_AVG = 5;
+
+  LOG_AGGREGATE_FUNCTION_UNIQUE = 6;
+
+  LOG_AGGREGATE_FUNCTION_UNIQUE_NEWFOUND = 7;
+
+  LOG_AGGREGATE_FUNCTION_HIST = 8;
+}

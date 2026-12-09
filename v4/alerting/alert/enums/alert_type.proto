@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertTypeProto";
+option java_package = "monium.api.v4";
+
+enum AlertType {
+  ALERT_TYPE_UNSPECIFIED = 0;
+
+  // Deprecated: use ALERT_TYPE_THRESHOLD for new alerts.
+  ALERT_TYPE_SELECTOR_THRESHOLD = 1 [
+    deprecated = true
+  ];
+
+  ALERT_TYPE_EXPRESSION = 2;
+
+  ALERT_TYPE_THRESHOLD = 3;
+
+  ALERT_TYPE_FROM_TEMPLATE = 4;
+
+  ALERT_TYPE_ANOMALY = 5;
+
+  ALERT_TYPE_SLO = 6;
+
+  ALERT_TYPE_COMPOSITE = 7;
+
+  ALERT_TYPE_LOG = 8;
+}

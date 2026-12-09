@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/wrappers.proto";
+import "v4/alerting/alert/enums/burn_rate_threshold_type.proto";
+import "v4/alerting/alert/enums/slo_check_type.proto";
+import "v4/alerting/alert/resources/alert_downsampling.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloAlertProto";
+option java_package = "monium.api.v4";
+
+message SloAlert {
+  string slo_project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the SLO by its ID or name.
+  string slo_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Contains the resolved SLO ID.
+  string effective_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  SloCheckType check_type = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the remaining error-budget threshold for `ALARM`.
+  google.protobuf.DoubleValue alarm_threshold = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the remaining error-budget threshold for `WARN`.
+  google.protobuf.DoubleValue warn_threshold = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Applies only to burn-rate alerts.
+  BurnRateSettings burn_rate_settings = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the evaluation window.
+  google.protobuf.Duration window = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the evaluation delay.
+  google.protobuf.Duration delay = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  AlertDownsampling downsampling = 10 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message BurnRateSettings {
+  // Accepts the main burn-rate check window as `5m`, `30m`, `1h`, `2h`, `6h`, `24h`, or `72h`.
+  string long_window = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Accepts a duration such as `5m` or `1h` for faster de-escalation; must not exceed `long_window`.
+  string short_window = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Checks error-budget consumption in addition to the burn rate.
+  bool check_error_budget = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Overrides the consumed error-budget threshold for low-traffic scenarios.
+  google.protobuf.DoubleValue custom_error_budget_threshold = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  BurnRateThresholdType threshold_type = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

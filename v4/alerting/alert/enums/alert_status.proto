@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertStatusProto";
+option java_package = "monium.api.v4";
+
+enum AlertStatus {
+  ALERT_STATUS_UNSPECIFIED = 0;
+
+  ALERT_STATUS_ACTIVE = 1;
+
+  // Disables periodic evaluation; differs from suppressing notifications with a mute resource.
+  ALERT_STATUS_INACTIVE = 2;
+}

@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/wrappers.proto";
+import "v4/alerting/alert/resources/metric_alert_settings.proto";
+import "v4/common/enums/compare.proto";
+import "v4/logs/aggregates_rules/resources/log_aggregation.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LogAlertProto";
+option java_package = "monium.api.v4";
+
+message LogAlert {
+  google.protobuf.DoubleValue alarm_threshold = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.DoubleValue warn_threshold = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogCriteria criteria = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  Compare comparison = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogOperation operation = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogOutput output = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string rule_id = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 rule_version = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  MetricAlertSettings settings = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

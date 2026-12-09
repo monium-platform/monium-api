@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "NoMetricsPolicyProto";
+option java_package = "monium.api.v4";
+
+enum NoMetricsPolicy {
+  // Defaults to `NO_METRICS_POLICY_NO_DATA` for expression and threshold alerts.
+  NO_METRICS_POLICY_UNSPECIFIED = 0;
+
+  // Returns `OK` immediately when any selector matches no metrics.
+  NO_METRICS_POLICY_OK = 1;
+
+  // Returns `WARN` immediately when any selector matches no metrics.
+  NO_METRICS_POLICY_WARN = 2;
+
+  // Returns `ALARM` immediately when any selector matches no metrics.
+  NO_METRICS_POLICY_ALARM = 3;
+
+  // Returns `NO_DATA` immediately when any selector matches no metrics.
+  NO_METRICS_POLICY_NO_DATA = 4;
+
+  // Returns an empty vector for expression alerts; is unsupported for threshold alerts.
+  NO_METRICS_POLICY_MANUAL = 5;
+}

@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "NotificationStatusProto";
+option java_package = "monium.api.v4";
+
+enum NotificationStatus {
+  NOTIFICATION_STATUS_UNSPECIFIED = 0;
+
+  // Skips a notification that has already been delivered.
+  NOTIFICATION_STATUS_SKIP_REPEAT = 1;
+
+  // Skips a status the recipient has not subscribed to.
+  NOTIFICATION_STATUS_SKIP_BY_STATUS = 2;
+
+  // Indicates successful delivery.
+  NOTIFICATION_STATUS_SUCCESS = 3;
+
+  // Reports an unclassified delivery error.
+  NOTIFICATION_STATUS_ERROR = 4;
+
+  // Rejects an invalid notification or incorrectly configured channel.
+  NOTIFICATION_STATUS_INVALID_REQUEST = 5;
+
+  // Discards an obsolete notification.
+  NOTIFICATION_STATUS_OBSOLETE = 6;
+
+  // Discards a notification whose channel no longer exists.
+  NOTIFICATION_STATUS_ABSENT_NOTIFICATION_CHANNEL = 7;
+
+  // Allows retrying when the destination is not ready to accept the notification.
+  NOTIFICATION_STATUS_ERROR_ABLE_TO_RETRY = 8;
+
+  // Reports an exhausted delivery quota.
+  NOTIFICATION_STATUS_RESOURCE_EXHAUSTED = 9;
+
+  // Denies delivery when the recipient lacks permission.
+  NOTIFICATION_STATUS_PERMISSION_DENIED = 10;
+
+  // Skips an unsubscribed recipient or one with incomplete delivery settings.
+  NOTIFICATION_STATUS_NOT_SUBSCRIBED = 11;
+
+  // Suppresses delivery because a mute applies.
+  NOTIFICATION_STATUS_MUTED = 12;
+
+  // Delivers through default channels.
+  NOTIFICATION_STATUS_SENT_TO_DEFAULT = 13;
+}

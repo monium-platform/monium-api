@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MultipleLinesAggregationProto";
+option java_package = "monium.api.v4";
+
+enum MultipleLinesAggregation {
+  // Defaults to `MULTIPLE_LINES_AGGREGATION_AVG`.
+  MULTIPLE_LINES_AGGREGATION_DEFAULT = 0;
+
+  MULTIPLE_LINES_AGGREGATION_AVG = 1;
+
+  MULTIPLE_LINES_AGGREGATION_SUM = 2;
+
+  MULTIPLE_LINES_AGGREGATION_MAX = 3;
+
+  MULTIPLE_LINES_AGGREGATION_MIN = 4;
+}

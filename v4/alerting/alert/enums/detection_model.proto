@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "DetectionModelProto";
+option java_package = "monium.api.v4";
+
+enum DetectionModel {
+  DETECTION_MODEL_AUTOREGRESSIVE = 0;
+
+  DETECTION_MODEL_STL_DETECTOR = 1;
+}

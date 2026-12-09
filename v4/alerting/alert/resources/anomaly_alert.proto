@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/wrappers.proto";
+import "v4/alerting/alert/enums/anomaly_direction.proto";
+import "v4/alerting/alert/enums/detection_model.proto";
+import "v4/alerting/alert/enums/multiple_lines_aggregation.proto";
+import "v4/alerting/alert/enums/seasonality.proto";
+import "v4/alerting/alert/resources/metric_alert_settings.proto";
+import "v4/common/query.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AnomalyAlertProto";
+option java_package = "monium.api.v4";
+
+message AnomalyAlert {
+  // Evaluates named programs in order; later programs can use earlier results.
+  repeated Query queries = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Identifies the query whose result is checked for anomalies.
+  string query_to_check = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the normalized anomaly threshold in standard deviations, from `0` to `20`.
+  google.protobuf.DoubleValue alarm_threshold = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the WARN threshold for score-based last-point evaluation.
+  // Also supplies the detector threshold when `alarm_threshold` is absent.
+  google.protobuf.DoubleValue warn_threshold = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Combines multiple query results into the single time series used by the detector.
+  MultipleLinesAggregation multiple_lines_aggregation = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  AnomalyDirection anomaly_direction = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof evaluation_strategy {
+    LastPointEvaluationStrategy last_point_strategy = 7 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    PercentageEvaluationStrategy percentage_strategy = 8 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  DetectionModel detection_model = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  Seasonality seasonality = 10 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  MetricAlertSettings settings = 11 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message LastPointEvaluationStrategy {}
+
+message PercentageEvaluationStrategy {
+  // Sets the detection window. The larger alert window supplies training context.
+  google.protobuf.Duration detection_window = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Raises `ALARM` when the percentage of anomalous points exceeds this threshold.
+  google.protobuf.DoubleValue alarm_threshold = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Raises `WARN` when the percentage of anomalous points exceeds this threshold.
+  google.protobuf.DoubleValue warn_threshold = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

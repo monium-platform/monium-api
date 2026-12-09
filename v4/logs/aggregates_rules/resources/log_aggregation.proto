@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/logs/aggregates_rules/enums/log_aggregate_function.proto";
+import "v4/logs/aggregates_rules/enums/log_bin_units.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LogAggregationProto";
+option java_package = "monium.api.v4";
+
+message LogCriteria {
+  string selector = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message LogOperation {
+  repeated string group_by = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  optional string attribute = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogAggregateFunction aggregate_function = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated double bins = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogBinUnits input_units = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  LogBinUnits output_units = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message LogOutput {
+  string metrics_selector = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

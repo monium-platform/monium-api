@@ -1,0 +1,186 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert/enums/alert_batching_policy.proto";
+import "v4/alerting/alert/enums/alert_status.proto";
+import "v4/alerting/alert/enums/alert_type.proto";
+import "v4/alerting/alert/enums/severity.proto";
+import "v4/alerting/alert/resources/alert_from_template.proto";
+import "v4/alerting/alert/resources/alert_links.proto";
+import "v4/alerting/alert/resources/alert_models.proto";
+import "v4/alerting/alert/resources/alert_notification.proto";
+import "v4/alerting/alert/resources/anomaly_alert.proto";
+import "v4/alerting/alert/resources/composite_alert.proto";
+import "v4/alerting/alert/resources/evaluation_stats.proto";
+import "v4/alerting/alert/resources/expression_alert.proto";
+import "v4/alerting/alert/resources/log_alert.proto";
+import "v4/alerting/alert/resources/selector_threshold_alert.proto";
+import "v4/alerting/alert/resources/slo_alert.proto";
+import "v4/alerting/alert/resources/threshold_alert.proto";
+import "v4/common/infra_event_sources.proto";
+import "v4/common/resource_audit.proto";
+import "v4/common/resource_management.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertProto";
+option java_package = "monium.api.v4";
+
+message Alert {
+  string id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string project_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Is an opaque concurrency token for configuration; runtime statistics do not change it.
+  // An empty token skips the client freshness check on update.
+  string etag = 3;
+
+  ResourceManagement resource_management = 4;
+
+  string name = 5 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string description = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> labels = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Enables periodic evaluation only for `ALERT_STATUS_ACTIVE`; `ALERT_STATUS_INACTIVE` disables it.
+  // Changes through UpdateAlert with `update_mask = status`; notification suppression uses MuteService.
+  AlertStatus status = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof type {
+    // Deprecated: use threshold for new alerts.
+    SelectorThresholdAlert selector_threshold = 9 [
+      deprecated = true,
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    ExpressionAlert expression = 10 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    ThresholdAlert threshold = 11 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertFromTemplate alert_from_template = 12 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AnomalyAlert anomaly = 13 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SloAlert slo = 14 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    CompositeAlert composite = 15 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    LogAlert by_log = 16 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  // Defines how a multi-alert combines the states of its sub-alerts.
+  CompositeAlert multi_alert_composite_config = 17 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> annotations = 18 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated NotificationConfig channels = 19 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Defines behavior for batching notifications of multi alerts.
+  AlertBatchingPolicy alert_batching_policy = 20 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  FlapSuppressorSettings flap_suppressor_settings = 21 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated AlertLinkItem links = 22 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> service_provider_annotations = 23 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  map<string, string> service_provider_labels = 24 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  Severity severity = 25 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string escalations = 26 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Configures the Infra events displayed on the alert page; accepts service and environment selectors.
+  InfraEventSources infra_event_sources = 27 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the configured variant without requiring its configuration in a read mask.
+  AlertType alert_type = 28 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Indicates whether the alert expands into multiple sub-alerts.
+  bool multi_alert = 29 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Returns a snapshot of the last known evaluation statistics; reading it does not run evaluation.
+  EvaluationStats evaluation_stats = 30 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Returns a snapshot of notification statistics; reading it does not send notifications.
+  NotificationStats notification_stats = 31 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Enables export of alert status transitions to logs.
+  bool status_transition_logs_enabled = 32 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Enables export of notification results to logs.
+  bool notification_logs_enabled = 33 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the saved configuration revision for snapshot lookup and rollback.
+  // Use `etag` for conditional updates and deletes.
+  int64 version = 34 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  ResourceAudit resource_audit = 1000 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}

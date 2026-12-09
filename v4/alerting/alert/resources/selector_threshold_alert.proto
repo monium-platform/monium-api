@@ -1,0 +1,57 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert/enums/target_status.proto";
+import "v4/alerting/alert/enums/threshold_type.proto";
+import "v4/alerting/alert/resources/metric_alert_settings.proto";
+import "v4/common/enums/compare.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SelectorThresholdAlertProto";
+option java_package = "monium.api.v4";
+
+// Deprecated: use ThresholdAlert for new alerts.
+// Selects metrics, applies transformations, and evaluates a list of predicate rules.
+message SelectorThresholdAlert {
+  option deprecated = true;
+
+  // Selectors that query data to be checked.
+  string selectors = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Transformations to be applied to the data before checking.
+  string transformations = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // A list of predicate rules to test against the data.
+  repeated PredicateRule predicate_rules = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  MetricAlertSettings settings = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message PredicateRule {
+  ThresholdType type = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  Compare comparison = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  double threshold = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  TargetStatus target_status = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

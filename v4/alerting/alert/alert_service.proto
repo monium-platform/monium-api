@@ -1,0 +1,438 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/resources/alert.proto";
+import "v4/alerting/alert/resources/alert_models.proto";
+import "v4/alerting/alert/resources/alert_notification.proto";
+import "v4/alerting/alert/resources/evaluation_stats.proto";
+import "v4/alerting/alert/resources/sub_alert.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertServiceProto";
+option java_package = "monium.api.v4";
+
+service AlertService {
+  rpc GetAlert(GetAlertRequest) returns (Alert) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/alerts/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ListAlerts(ListAlertsRequest) returns (ListAlertsResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/alerts"
+    };
+    option (google.api.method_signature) = "project_id";
+  }
+
+  rpc CreateAlert(CreateAlertRequest) returns (Alert) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{alert.project_id}/alerts"
+      body: "alert"
+    };
+    option (google.api.method_signature) = "alert";
+  }
+
+  rpc UpdateAlert(UpdateAlertRequest) returns (Alert) {
+    option (google.api.http) = {
+      patch: "/api/v4/projects/{alert.project_id}/alerts/{alert.id}"
+      body: "alert"
+    };
+    option (google.api.method_signature) = "alert,update_mask";
+  }
+
+  rpc DeleteAlert(DeleteAlertRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v4/projects/{project_id}/alerts/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ReadAlertEvaluationStats(ReadAlertEvaluationStatsRequest) returns (ReadAlertEvaluationStatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{id}:readAlertEvaluationStats"
+      body: "*"
+    };
+  }
+
+  rpc ReadAlertNotificationStats(ReadAlertNotificationStatsRequest) returns (ReadAlertNotificationStatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{id}:readAlertNotificationStats"
+      body: "*"
+    };
+  }
+
+  rpc ReadAlertEvaluationState(ReadAlertEvaluationStateRequest) returns (ReadAlertEvaluationStateResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{id}:readAlertEvaluationState"
+      body: "*"
+    };
+  }
+
+  rpc ReadAlertNotificationState(ReadAlertNotificationStateRequest) returns (ReadAlertNotificationStateResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{id}:readAlertNotificationState"
+      body: "*"
+    };
+  }
+
+  rpc ReadAlertStats(ReadAlertStatsRequest) returns (ReadAlertStatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:readAlertStats"
+      body: "*"
+    };
+  }
+
+  rpc GetSubAlert(GetSubAlertRequest) returns (SubAlert) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/alerts/{alert_id}/subAlerts/{id}"
+    };
+    option (google.api.method_signature) = "project_id,alert_id,id";
+  }
+
+  rpc ListSubAlerts(ListSubAlertsRequest) returns (ListSubAlertsResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/alerts/{alert_id}/subAlerts"
+    };
+    option (google.api.method_signature) = "project_id,alert_id";
+  }
+
+  rpc ReadSubAlertEvaluationState(ReadSubAlertEvaluationStateRequest) returns (ReadSubAlertEvaluationStateResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{alert_id}/subAlerts/{id}:readSubAlertEvaluationState"
+      body: "*"
+    };
+  }
+
+  rpc ReadSubAlertNotificationState(ReadSubAlertNotificationStateRequest) returns (ReadSubAlertNotificationStateResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/alerts/{alert_id}/subAlerts/{id}:readSubAlertNotificationState"
+      body: "*"
+    };
+  }
+}
+
+message GetAlertRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ListAlertsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Limits the number of results in a page.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses `next_page_token` from the previous response; empty selects the first page.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string order_by = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses the Monium selector syntax: comma-separated `FIELD PREDICATE VALUE` expressions that must all match.
+  // Matches alert fields, for example `name = "prod-*"` or `id == "alert-id"`, and labels such as `labels.team = "api"`.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Returns all fields when absent or set to `*`; otherwise returns only the selected Alert fields.
+  // Selects a compact summary with `id,name,status,alert_type,multi_alert,evaluation_stats,notification_stats`.
+  google.protobuf.FieldMask read_mask = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListAlertsResponse {
+  repeated Alert alerts = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Is empty when there are no more alerts to return.
+  string next_page_token = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message CreateAlertRequest {
+  // Requires project_id to identify the project where the resource is created.
+  Alert alert = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateAlertRequest {
+  Alert alert = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Replaces all mutable fields when absent or set to `*`; an explicitly empty mask performs no update.
+  // Updates only the selected fields for a nonempty mask, including resets to default values.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string comment = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteAlertRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Records an optional comment for the deletion.
+  string comment = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Skips the client freshness check when empty; otherwise checks the token atomically with deletion.
+  string etag = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadAlertEvaluationStatsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadAlertEvaluationStatsResponse {
+  EvaluationStats evaluation_stats = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadAlertNotificationStatsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadAlertNotificationStatsResponse {
+  NotificationStats notification_stats = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadAlertEvaluationStateRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadAlertEvaluationStateResponse {
+  // Describes the latest status transition, for example from `OK` to `ALARM`.
+  DetailedEvaluationStatus status = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Describes the preceding status transition.
+  DetailedEvaluationStatus previous_status = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Records when the evaluation status last changed.
+  google.protobuf.Timestamp last_status_change_time = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Records when the alert was last evaluated.
+  google.protobuf.Timestamp last_evaluation_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadAlertNotificationStateRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadAlertNotificationStateResponse {
+  repeated ChannelState channel_states = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadAlertStatsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadAlertStatsResponse {
+  int64 alert_count = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  EvaluationStats evaluation_stats = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  NotificationStats notification_stats = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message GetSubAlertRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string alert_id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ListSubAlertsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string alert_id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  int32 page_size = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses `next_page_token` from the preceding response; empty selects the first page.
+  string page_token = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Orders by labels in ascending order, or descending order with `labels desc`.
+  string order_by = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses Monium selector syntax: `labels.<key>` and `status` match sub-alert fields;
+  // `notification_status` and `channel_id` match the associated notification states.
+  // Combines predicates with AND; for example `labels.host == "host-1"` or `status == "EVALUATION_STATUS_ALARM"`.
+  string selector = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Returns all fields when absent or set to `*`; otherwise returns only selected SubAlert fields.
+  google.protobuf.FieldMask read_mask = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects annotation keys to include in each sub-alert; does not change the parent configuration.
+  repeated string annotation_keys = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListSubAlertsResponse {
+  repeated SubAlert sub_alerts = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Is empty when there are no more sub-alerts to return.
+  string next_page_token = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadSubAlertEvaluationStateRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string alert_id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadSubAlertEvaluationStateResponse {
+  // Describes the latest status transition, for example from `OK` to `ALARM`.
+  DetailedEvaluationStatus status = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  DetailedEvaluationStatus previous_status = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.Timestamp last_status_change_time = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.Timestamp last_evaluation_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadSubAlertNotificationStateRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string alert_id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 3 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ReadSubAlertNotificationStateResponse {
+  repeated ChannelState channel_states = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

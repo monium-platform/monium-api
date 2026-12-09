@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "CompareProto";
+option java_package = "monium.api.v4";
+
+enum Compare {
+  COMPARE_UNSPECIFIED = 0;
+
+  // Equal the specified value.
+  COMPARE_EQ = 1;
+
+  // Not equal the specified value.
+  COMPARE_NE = 2;
+
+  // Greater than the specified value.
+  COMPARE_GT = 3;
+
+  // Less than the specified value.
+  COMPARE_LT = 4;
+
+  // Greater than or equal to the specified value.
+  COMPARE_GTE = 5;
+
+  // Less than or equal to the specified value.
+  COMPARE_LTE = 6;
+}

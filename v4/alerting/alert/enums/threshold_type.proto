@@ -1,0 +1,28 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "ThresholdTypeProto";
+option java_package = "monium.api.v4";
+
+enum ThresholdType {
+  THRESHOLD_TYPE_UNSPECIFIED = 0;
+
+  THRESHOLD_TYPE_AT_LEAST_ONE = 1;
+
+  THRESHOLD_TYPE_AT_ALL_TIMES = 2;
+
+  THRESHOLD_TYPE_LAST_NON_NAN = 3;
+
+  THRESHOLD_TYPE_AVG = 4;
+
+  THRESHOLD_TYPE_MIN = 5;
+
+  THRESHOLD_TYPE_MAX = 6;
+
+  THRESHOLD_TYPE_SUM = 7;
+
+  THRESHOLD_TYPE_COUNT = 8;
+}

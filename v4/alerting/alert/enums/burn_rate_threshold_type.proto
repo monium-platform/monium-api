@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "BurnRateThresholdTypeProto";
+option java_package = "monium.api.v4";
+
+enum BurnRateThresholdType {
+  // A threshold of 2 means that the budget is consumed at twice the sustainable rate.
+  BURN_RATE_THRESHOLD_TYPE_MULTIPLIER = 0;
+
+  // A threshold of 0.02 means that 2% of the error budget is consumed during the long window.
+  BURN_RATE_THRESHOLD_TYPE_ERROR_BUDGET_FRACTION = 1;
+}

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert/resources/metric_alert_settings.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "ExpressionAlertProto";
+option java_package = "monium.api.v4";
+
+message ExpressionAlert {
+  string program = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  MetricAlertSettings settings = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "v4/alerting/alert/enums/no_metrics_policy.proto";
+import "v4/alerting/alert/enums/no_points_policy.proto";
+import "v4/alerting/alert/resources/alert_downsampling.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MetricAlertSettingsProto";
+option java_package = "monium.api.v4";
+
+// Configures time-series evaluation, including metrics produced by log aggregation rules.
+message MetricAlertSettings {
+  // Specifies the evaluation window.
+  google.protobuf.Duration window = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the evaluation delay.
+  google.protobuf.Duration delay = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string group_by_labels = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.Duration group_by_labels_window = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Controls evaluation when a selector matches no metrics.
+  NoMetricsPolicy no_metrics_policy = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Controls evaluation when a time series has no data points.
+  NoPointsPolicy no_points_policy = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // When enabled, applies `no_metrics_policy` only when all query inputs have no matching metrics.
+  // Applies `no_points_policy` only when all matched time series have no points.
+  bool relaxed_policy_mode = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  AlertDownsampling downsampling = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

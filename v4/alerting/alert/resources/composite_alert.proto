@@ -1,0 +1,112 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/wrappers.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "CompositeAlertProto";
+option java_package = "monium.api.v4";
+
+message CompositeAlert {
+  string selector = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects annotations to collect from firing alerts.
+  repeated string summarize_annotation_keys = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Treats muted child alerts as `OK` when computing the composite status.
+  bool force_muted_to_ok = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof composition_strategy {
+    BasicPercentage basic_perc = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    BasicCount basic_count = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message BasicCount {
+  int64 alarm_threshold = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 warn_threshold = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EvaluationStatus alarm_statuses = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EvaluationStatus warn_statuses = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Propagates child alert states to the composite status.
+  bool force_no_data = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool force_error = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool ignore_no_data = 7 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool ignore_error = 8 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message BasicPercentage {
+  google.protobuf.DoubleValue alarm_threshold = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.DoubleValue warn_threshold = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Propagates child alert states to the composite status.
+  bool force_no_data = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool force_error = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EvaluationStatus alarm_statuses = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EvaluationStatus warn_statuses = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool ignore_no_data = 7 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool ignore_error = 8 [
+    deprecated = true,
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

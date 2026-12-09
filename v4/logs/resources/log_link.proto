@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LogLinkProto";
+option java_package = "monium.api.v4";
+
+message LogLink {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Opens the time interval from the current time minus this lookback to the current time.
+  google.protobuf.Duration lookback = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses Solomon selector syntax, with one selector group per element.
+  repeated string selectors = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

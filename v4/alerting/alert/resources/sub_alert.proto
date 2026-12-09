@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+import "v4/alerting/alert/resources/alert.proto";
+import "v4/alerting/alert/resources/alert_notification.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SubAlertProto";
+option java_package = "monium.api.v4";
+
+// Represents the derived state of a virtual child; its configuration belongs to the parent.
+message SubAlert {
+  string id = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  string project_id = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  string alert_id = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Identifies the group of time series evaluated by this sub-alert.
+  map<string, string> labels = 4 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Contains the parent configuration; can be excluded from list results with a read mask.
+  Alert parent = 5 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  EvaluationStatus status = 6 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  google.protobuf.Timestamp last_evaluation_time = 7 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  NotificationStats notification_stats = 8 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Contains the annotations selected by the list request.
+  map<string, string> annotations = 9 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}

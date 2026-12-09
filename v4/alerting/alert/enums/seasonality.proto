@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SeasonalityProto";
+option java_package = "monium.api.v4";
+
+enum Seasonality {
+  SEASONALITY_AUTO = 0;
+
+  SEASONALITY_HOUR = 1;
+
+  SEASONALITY_DAY = 2;
+
+  SEASONALITY_WEEK = 3;
+}

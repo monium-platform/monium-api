@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "EvaluationStatsProto";
+option java_package = "monium.api.v4";
+
+message EvaluationStats {
+  int64 ok = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 warn = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 alarm = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 error = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 no_data = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

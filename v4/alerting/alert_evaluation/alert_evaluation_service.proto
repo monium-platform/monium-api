@@ -1,0 +1,74 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/resources/alert.proto";
+import "v4/alerting/alert/resources/alert_models.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertEvaluationServiceProto";
+option java_package = "monium.api.v4";
+
+// Runs on-demand alert evaluations without persisting configuration or changing scheduled evaluation.
+service AlertEvaluationService {
+  // Evaluates a saved alert or an inline configuration without storing changes or sending notifications.
+  rpc ExplainAlertEvaluation(ExplainAlertEvaluationRequest) returns (ExplainAlertEvaluationResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:explainAlertEvaluation"
+      body: "*"
+    };
+  }
+}
+
+message ExplainAlertEvaluationRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Requires exactly one evaluation source.
+  oneof source {
+    // Reads the saved configuration from the project identified by `project_id`.
+    string id = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Evaluates the supplied configuration without creating or updating an alert.
+    // Uses the request project; `alert.project_id` must be empty or match it.
+    // Ignores identity, audit, management, notification settings, and output-only fields.
+    Alert alert = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  // Uses the current time when absent.
+  google.protobuf.Timestamp event_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects the sub-alert to explain by its labels for either evaluation source.
+  // Must be empty when `sub_alert_id` is supplied.
+  map<string, string> sub_alert_labels = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects a saved sub-alert within the alert identified by `id`; cannot be used with inline `alert`.
+  // Must not be combined with `sub_alert_labels`.
+  string sub_alert_id = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ExplainAlertEvaluationResponse {
+  DetailedEvaluationStatus status = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Contains the time series used to evaluate the alert.
+  repeated AlertTimeseries series = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
