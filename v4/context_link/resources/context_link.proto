@@ -15,11 +15,15 @@ option java_package = "monium.api.v4";
 
 message ContextLink {
   string id = 1 [
-    (google.api.field_behavior) = OUTPUT_ONLY
+    (google.api.field_behavior) = OUTPUT_ONLY,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
+  // Identifies the owning project. Create and Update require this field. In `GenerateContextLinks`, a candidate
+  // with an empty `project_id` inherits the request’s `project_id`. A nonempty value must match it.
   string project_id = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   // Provides an opaque concurrency token; required when updating the link.

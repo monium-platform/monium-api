@@ -34,10 +34,10 @@ service ChannelService {
 
   rpc CreateChannel(CreateChannelRequest) returns (Channel) {
     option (google.api.http) = {
-      post: "/api/v4/projects/{project_id}/channels"
+      post: "/api/v4/projects/{channel.project_id}/channels"
       body: "channel"
     };
-    option (google.api.method_signature) = "project_id,channel";
+    option (google.api.method_signature) = "channel";
   }
 
   rpc UpdateChannel(UpdateChannelRequest) returns (Channel) {
@@ -117,10 +117,6 @@ message ListChannelsResponse {
 
 message CreateChannelRequest {
   Channel channel = 1 [
-    (google.api.field_behavior) = REQUIRED
-  ];
-
-  string project_id = 2 [
     (google.api.field_behavior) = REQUIRED
   ];
 }

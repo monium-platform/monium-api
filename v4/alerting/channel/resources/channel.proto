@@ -19,11 +19,13 @@ message Channel {
   // If omitted or empty on creation, the server generates an ID.
   // Returns `ALREADY_EXISTS` if the ID is already in use within the project.
   string id = 1 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   string project_id = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   // Carries an opaque concurrency token. Pass it back unchanged; do not parse it as a revision.

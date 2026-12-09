@@ -16,11 +16,13 @@ message Notebook {
   option (monium.api.terraform_resource) = true;
 
   string id = 1 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   string project_id = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   string etag = 3;

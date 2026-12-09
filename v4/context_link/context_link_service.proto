@@ -32,10 +32,10 @@ service ContextLinkService {
 
   rpc CreateContextLink(CreateContextLinkRequest) returns (ContextLink) {
     option (google.api.http) = {
-      post: "/api/v4/projects/{project_id}/contextLinks"
+      post: "/api/v4/projects/{context_link.project_id}/contextLinks"
       body: "context_link"
     };
-    option (google.api.method_signature) = "project_id,context_link";
+    option (google.api.method_signature) = "context_link";
   }
 
   rpc UpdateContextLink(UpdateContextLinkRequest) returns (ContextLink) {
@@ -102,12 +102,7 @@ message ListContextLinksResponse {
 }
 
 message CreateContextLinkRequest {
-  // Uses the request's `project_id`; omit `context_link.project_id`.
   ContextLink context_link = 1 [
-    (google.api.field_behavior) = REQUIRED
-  ];
-
-  string project_id = 2 [
     (google.api.field_behavior) = REQUIRED
   ];
 }

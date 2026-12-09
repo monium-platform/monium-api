@@ -34,10 +34,10 @@ service NotebookService {
 
   rpc CreateNotebook(CreateNotebookRequest) returns (Notebook) {
     option (google.api.http) = {
-      post: "/api/v4/projects/{project_id}/notebooks"
+      post: "/api/v4/projects/{notebook.project_id}/notebooks"
       body: "notebook"
     };
-    option (google.api.method_signature) = "project_id,notebook";
+    option (google.api.method_signature) = "notebook";
   }
 
   rpc UpdateNotebook(UpdateNotebookRequest) returns (Notebook) {
@@ -115,10 +115,6 @@ message ListNotebooksResponse {
 
 message CreateNotebookRequest {
   Notebook notebook = 1 [
-    (google.api.field_behavior) = REQUIRED
-  ];
-
-  string project_id = 2 [
     (google.api.field_behavior) = REQUIRED
   ];
 }

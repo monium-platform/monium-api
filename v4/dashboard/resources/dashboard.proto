@@ -29,13 +29,14 @@ message Dashboard {
   // mask. On creation, an empty value requests a server-generated ID; caller-chosen IDs follow
   // [CreateDashboardRequest][].
   string id = 1 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
-  // Identifies the immutable owning project. Update requires this field regardless of the update mask. On
-  // creation, omit this field and use [project_id][CreateDashboardRequest.project_id].
+  // Identifies the immutable owning project. Required on Create and on Update, regardless of the update mask.
   string project_id = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE
   ];
 
   // Carries an opaque concurrency token. Pass it back unchanged; do not parse it as a revision.
