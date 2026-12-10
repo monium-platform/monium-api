@@ -3,6 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "annotations/terraform.proto";
+import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/common/infra_event_sources.proto";
 import "v4/common/resource_audit.proto";
@@ -36,7 +37,8 @@ message Dashboard {
   // Identifies the immutable owning project. Required on Create and on Update, regardless of the update mask.
   string project_id = 2 [
     (google.api.field_behavior) = REQUIRED,
-    (google.api.field_behavior) = IMMUTABLE
+    (google.api.field_behavior) = IMMUTABLE,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Carries an opaque concurrency token. Pass it back unchanged; do not parse it as a revision.

@@ -3,6 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "annotations/experimental.proto";
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -93,19 +94,22 @@ message GetDashboardRequest {
     (google.api.field_behavior) = REQUIRED
   ];
   string project_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 }
 
 message ListDashboardsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Defaults to `100` when omitted or `0`; values above `1000` are capped at `1000`. Negative values return
   // `INVALID_ARGUMENT`. The server may return fewer items with a continuation token.
   int32 page_size = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
   ];
 
   // Uses the previous response's opaque token; empty selects the first page.
@@ -166,7 +170,8 @@ message CreateDashboardRequest {
   // Uses [id][Dashboard.id] when supplied; otherwise generates an ID. A caller-chosen ID must match
   // `[a-z][a-z0-9_-]{0,62}`. Ignores output-only fields. Must not supply an `etag` when creating a dashboard.
   Dashboard dashboard = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
   ];
 }
 
@@ -176,7 +181,8 @@ message UpdateDashboardRequest {
   // tokens return `INVALID_ARGUMENT`. Checks a supplied `etag` atomically with the update, independently of
   // the update mask; a mismatch returns `ABORTED`.
   Dashboard dashboard = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
   ];
 
   // Records the change description in dashboard history.
@@ -202,7 +208,8 @@ message DeleteDashboardRequest {
     (google.api.field_behavior) = REQUIRED
   ];
   string project_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Accepts the dashboard's opaque token. Omitted or empty imposes no client freshness precondition.
@@ -224,13 +231,18 @@ message BatchDeleteDashboardsRequest {
   // `INVALID_ARGUMENT`, even when their `etag` values and comments are identical. Validation precedes
   // mutation.
   repeated DeleteDashboardRequest requests = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      max_items: 100
+    }
   ];
 }
 
 message SuggestDashboardLabelNamesRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Selects the source dashboards using the syntax and matching rules of
@@ -253,7 +265,8 @@ message SuggestDashboardLabelNamesRequest {
   // Defaults to `100` when omitted or `0` and caps larger values at `100`. Negative values return
   // `INVALID_ARGUMENT`.
   int64 page_size = 4 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int64.gte = 0
   ];
 }
 
@@ -265,7 +278,8 @@ message SuggestDashboardLabelNamesResponse {
 
 message SuggestDashboardLabelValuesRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Selects the source dashboards using the syntax and matching rules of
@@ -281,7 +295,8 @@ message SuggestDashboardLabelValuesRequest {
   // `resource_audit.create_time` returns ISO-8601 timestamp values usable in quoted timestamp predicates.
   // Raw v3 names such as `created_at` return `INVALID_ARGUMENT`.
   string label_name = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
   ];
 
   // Matches returned label values case-insensitively with implicit leading and trailing `*`.
@@ -293,7 +308,8 @@ message SuggestDashboardLabelValuesRequest {
   // Defaults to `100` when omitted or `0` and caps larger values at `100`. Negative values return
   // `INVALID_ARGUMENT`.
   int64 page_size = 5 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int64.gte = 0
   ];
 }
 
