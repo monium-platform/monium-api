@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "QuickLinkItemProto";
+option java_package = "monium.api.v4";
+
+// Describes a folder or link value without a separate resource identity.
+message QuickLinkItem {
+  // Specifies a nonempty display name.
+  // Siblings may share a name.
+  string name = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Requires exactly one kind for every node in Replace.
+  oneof kind {
+    option (buf.validate.oneof).required = true;
+
+    // Defines a link; the containing tree node must have no children.
+    QuickLinkTarget link = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+    // Defines a folder; its ordered children are supplied in QuickLinksTreeNode.children.
+    QuickLinkFolder folder = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+// Specifies the destination of a link value.
+message QuickLinkTarget {
+  // Specifies a nonblank link target.
+  string url = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+// Marks a folder value; its children belong to the containing tree node.
+message QuickLinkFolder {}

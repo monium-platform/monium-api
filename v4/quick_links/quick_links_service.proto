@@ -1,0 +1,122 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "v4/quick_links/resources/quick_links_tree.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "QuickLinksServiceProto";
+option java_package = "monium.api.v4";
+
+// Manages one complete ordered menu per project.
+// Folders and links are values within the tree, not independently addressable resources.
+service QuickLinksService {
+  // Reads the complete menu without modifying stored state.
+  // An existing project with no menu returns an empty tree and valid etag.
+  // A missing project returns `NOT_FOUND`.
+  rpc ReadQuickLinksTree(ReadQuickLinksTreeRequest) returns (ReadQuickLinksTreeResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/quickLinks:readQuickLinksTree"
+    };
+  }
+
+  // Replaces the complete menu atomically for Save/Cancel editing.
+  // Creates stored menu state if absent; replaces existing state otherwise.
+  // Validates the entire tree, permissions, and required etag before any change.
+  // Requires `monium.quickLinks.create` when the supplied etag identifies the project's absent-menu
+  // state, including an initial empty save with `allow_empty=true`. Any other etag requires
+  // `monium.quickLinks.update`, including when clearing an existing menu.
+  // For valid input, checks permissions before comparing the etag with current stored state;
+  // insufficient permissions return `PERMISSION_DENIED` even when the etag is stale.
+  // After authorization, a stale etag returns `ABORTED`, including on retry.
+  // Missing etags and malformed input return `INVALID_ARGUMENT`.
+  // (-- Derives etags from current state without a history or replay journal. --)
+  // Deletion through v3 or v4 can make an absent-state etag valid again; exact restoration
+  // of all v3 state is indistinguishable from the earlier state.
+  // V4 clearing retains stored state and advances the version without deleting the project.
+  rpc ReplaceQuickLinksTree(ReplaceQuickLinksTreeRequest) returns (ReplaceQuickLinksTreeResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/quickLinks:replaceQuickLinksTree"
+      body: "*"
+    };
+  }
+
+  // Deletes the complete stored menu and all its folders and links atomically.
+  // Requires `monium.quickLinks.delete` and the etag of the current menu.
+  // For valid input, checks permissions before checking project and menu existence
+  // or comparing etags. Insufficient permissions return `PERMISSION_DENIED`.
+  // A missing project or menu returns `NOT_FOUND`; a stale etag returns `ABORTED`.
+  // A missing etag or malformed input returns `INVALID_ARGUMENT`.
+  // After deletion, Read returns an empty tree with the absent-menu etag.
+  // Repeating deletion after success returns `NOT_FOUND` while the menu remains absent.
+  rpc RemoveQuickLinksTree(RemoveQuickLinksTreeRequest) returns (RemoveQuickLinksTreeResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}/quickLinks:removeQuickLinksTree"
+      body: "*"
+    };
+  }
+}
+
+message ReadQuickLinksTreeRequest {
+  // Identifies the project whose complete menu is read.
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+message ReadQuickLinksTreeResponse {
+  // Contains the complete menu, or an empty snapshot if the project has no stored menu.
+  QuickLinksTree tree = 1;
+}
+
+message ReplaceQuickLinksTreeRequest {
+  // Identifies the project whose menu is created, replaced, or cleared.
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Supplies the complete writable state in display order.
+  // Requires `tree.etag` even when no menu is stored yet.
+  // Ignores submitted `resource_audit`; omitted `resource_management` clears it.
+  QuickLinksTree tree = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Permits clearing the entire menu. Empty or omitted `tree.items` with `false` returns
+  // `INVALID_ARGUMENT` without changes. True explicitly confirms full clearing;
+  // `tree.etag` and the same create/update permission selection remain required.
+  // Clearing retains stored menu state and does not require `monium.quickLinks.delete`.
+  // Ignored for nonempty items.
+  bool allow_empty = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReplaceQuickLinksTreeResponse {
+  // Returns the complete stored snapshot with server audit fields and the new menu etag.
+  QuickLinksTree tree = 1;
+}
+
+message RemoveQuickLinksTreeRequest {
+  // Identifies the project whose complete stored menu is deleted.
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Supplies the opaque revision of the menu to delete as an atomic precondition.
+  string etag = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+// Confirms that the complete stored menu was removed.
+message RemoveQuickLinksTreeResponse {}

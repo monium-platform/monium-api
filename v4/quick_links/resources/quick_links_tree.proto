@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "v4/common/resource_audit.proto";
+import "v4/common/resource_management.proto";
+import "v4/quick_links/resources/quick_link_item.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "QuickLinksTreeProto";
+option java_package = "monium.api.v4";
+
+// Represents the complete ordered menu belonging to one project.
+message QuickLinksTree {
+  // Identifies the project; omit on Replace or match the outer request's `project_id`.
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the opaque menu revision. Required precondition on Replace,
+  // including for an empty or not yet stored menu.
+  // V4 clearing retains stored state and advances the version.
+  string etag = 2 [
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Describes management of the entire menu. Omission on Replace clears both management fields.
+  ResourceManagement resource_management = 3;
+
+  // Contains root nodes in display order. Nesting defines parents, and each
+  // children array defines sibling order. Replace stores this complete tree;
+  // omitted nodes are removed without identity matching. Empty or omitted items
+  // clear the menu only with `allow_empty=true` on Replace.
+  repeated QuickLinksTreeNode items = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Contains server-assigned creation and modification details for the entire menu.
+  // Values supplied on Replace are ignored.
+  ResourceAudit resource_audit = 1000 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+// Describes a node at its structural position in a complete snapshot.
+message QuickLinksTreeNode {
+  option (buf.validate.message).cel = {
+    id: "children"
+    message: "link cannot contain children"
+    expression: "this.children.size() == 0 || has(this.item.folder)"
+  };
+
+  // Defines this node's display name and kind; required for every node in a replacement.
+  QuickLinkItem item = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Contains children in display order. Must be empty for a link.
+  repeated QuickLinksTreeNode children = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
