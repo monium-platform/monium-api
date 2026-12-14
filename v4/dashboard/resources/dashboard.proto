@@ -12,7 +12,7 @@ import public "v4/dashboard/resources/annotations_settings.proto";
 import public "v4/dashboard/resources/bar_chart_settings.proto";
 import public "v4/dashboard/resources/chart_widget.proto";
 import public "v4/dashboard/resources/dashboard_parameters.proto";
-import public "v4/dashboard/resources/dashboard_widgets.proto";
+import public "v4/dashboard/resources/dashboard_widget.proto";
 import public "v4/dashboard/resources/legend_settings.proto";
 import public "v4/dashboard/resources/multi_source_chart_widget.proto";
 import public "v4/dashboard/resources/overlay.proto";
@@ -49,7 +49,6 @@ message Dashboard {
 
   ResourceManagement resource_management = 4;
 
-  // Provides the human-readable name displayed in the UI.
   string name = 5 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -70,7 +69,6 @@ message Dashboard {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Loads infrastructure events in the UI.
   InfraEventSources event_sources = 10 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -131,6 +129,18 @@ message DashboardMarketplaceSource {
   ];
 
   int32 product_version = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message Timeline {
+  // Sets the default time window.
+  string period = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the default refresh interval.
+  optional int64 refresh_interval = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }

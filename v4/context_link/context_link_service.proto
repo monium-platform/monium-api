@@ -152,12 +152,12 @@ message GenerateContextLinksRequest {
   ];
 
   // Supplies the time range start for `{{__from}}` interpolation.
-  google.protobuf.Timestamp from_time = 4 [
+  google.protobuf.Timestamp start_time = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Supplies the time range end for `{{__to}}` interpolation.
-  google.protobuf.Timestamp to_time = 5 [
+  google.protobuf.Timestamp end_time = 5 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

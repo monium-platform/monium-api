@@ -6,10 +6,10 @@ import "google/api/field_behavior.proto";
 import "google/protobuf/wrappers.proto";
 import "v4/common/enums/sort_order.proto";
 import "v4/common/enums/unit_format.proto";
+import "v4/common/enums/visibility.proto";
 import "v4/dashboard/enums/chart_interpolation.proto";
 import "v4/dashboard/enums/chart_line_hiding_type.proto";
 import "v4/dashboard/enums/chart_line_style.proto";
-import "v4/dashboard/enums/chart_line_visibility.proto";
 import "v4/dashboard/enums/chart_series_aggregation.proto";
 import "v4/dashboard/enums/chart_series_visualization_type.proto";
 import "v4/dashboard/enums/chart_threshold_aggregation.proto";
@@ -63,40 +63,35 @@ message ChartVisualizationSettings {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Displays a title inside the chart.
-  string title = 8 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool show_labels = 9 [
+  bool show_labels = 8 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Configures the stat widget.
-  ChartTilesSettings tiles_settings = 10 [
+  ChartTilesSettings tiles_settings = 9 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  bool hide_partial_data = 11 [
+  bool hide_partial_data = 10 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  BarChartSettings bar_chart_settings = 12 [
+  BarChartSettings bar_chart_settings = 11 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Fills the area under a line series. Behavior for other visualization types is undefined.
-  Fill fill = 13 [
+  Fill fill = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Specifies fill opacity from `0` to `100` percent. Omission uses the default opacity for the selected
   // fill; `0` is fully transparent.
-  google.protobuf.Int64Value fill_opacity = 14 [
+  google.protobuf.Int64Value fill_opacity = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  TableSettings table_settings = 15 [
+  TableSettings table_settings = 14 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
@@ -189,8 +184,8 @@ message ChartYAxis {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Allows an empty title.
-  string title = 2 [
+  // Allows an empty axis name.
+  string name = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -342,17 +337,17 @@ message ChartSeriesOverrideSettings {
   ];
 
   // Replaces deprecated [line_hiding_in_legend][ChartSeriesOverrideSettings.line_hiding_in_legend].
-  ChartLineVisibility line_visibility_in_legend = 13 [
+  Visibility line_visibility_in_legend = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Replaces deprecated [line_hiding_in_tooltip][ChartSeriesOverrideSettings.line_hiding_in_tooltip].
-  ChartLineVisibility line_visibility_in_tooltip = 14 [
+  Visibility line_visibility_in_tooltip = 14 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Replaces deprecated [line_hiding_in_chart][ChartSeriesOverrideSettings.line_hiding_in_chart].
-  ChartLineVisibility line_visibility_in_chart = 15 [
+  Visibility line_visibility_in_chart = 15 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

@@ -4,7 +4,7 @@ package monium.api.v4;
 
 import "google/api/field_behavior.proto";
 import "v4/common/url_link.proto";
-import "v4/dashboard/resources/dashboard_widgets.proto";
+import "v4/dashboard/resources/dashboard_links.proto";
 import "v4/logs/resources/log_link.proto";
 import "v4/traces/resources/trace_link.proto";
 
@@ -14,7 +14,7 @@ option java_outer_classname = "AlertLinksProto";
 option java_package = "monium.api.v4";
 
 message AlertLink {
-  string title = 1 [
+  string name = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -59,7 +59,7 @@ message AlertLinkItem {
 }
 
 message AlertLinkGroup {
-  string title = 1 [
+  string name = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

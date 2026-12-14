@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertSeverityProto";
+option java_package = "monium.api.v4";
+
+enum AlertSeverity {
+  ALERT_SEVERITY_UNSPECIFIED = 0;
+
+  ALERT_SEVERITY_DISASTER = 1;
+
+  ALERT_SEVERITY_CRITICAL = 2;
+
+  ALERT_SEVERITY_INFO = 3;
+}

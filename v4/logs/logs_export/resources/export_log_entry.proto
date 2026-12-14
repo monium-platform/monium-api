@@ -3,7 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "v4/common/labels.proto";
-import "v4/logs/common/meta.proto";
+import "v4/common/meta.proto";
 import "v4/logs/enums/log_level.proto";
 
 option go_package = "github.com/monium/api/v4";

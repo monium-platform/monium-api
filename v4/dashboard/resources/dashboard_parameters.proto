@@ -55,7 +55,8 @@ message LabelValuesParameter {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  string selectors = 2 [
+  // Filters metrics used for label values, for example `{cluster="prod", service="api"}`.
+  string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -149,7 +150,7 @@ message Parametrization {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  string selectors = 2 [
+  string selector = 2 [
     deprecated = true,
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -271,7 +272,7 @@ message MonitoringQuerySource {
   ];
 
   // Selects metric label values and supports interpolation from another parameter value.
-  string selectors = 2 [
+  string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

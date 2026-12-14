@@ -79,7 +79,6 @@ message DashboardContextLink {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Supplies the dashboard name displayed in the UI.
   string dashboard_name = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -132,7 +131,6 @@ message InterpolatedDashboardContextLink {
   // Passes interpolated values to dashboard parameters.
   map<string, string> dashboard_parameters = 3;
 
-  // Supplies the dashboard name displayed in the UI.
   string dashboard_name = 4;
 
   // Adds interpolated query parameters to the dashboard URL as is, without a prefix.

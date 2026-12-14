@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/common/enums/sort_order.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AlertListWidgetProto";
+option java_package = "monium.api.v4";
+
+message AlertListWidget {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Filters results using a selector expression.
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof order_by {
+    SortOrder order_by_name = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SortOrder order_by_status = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SortOrder order_by_status_change_time = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  // Shows all available alert annotations when `true`; otherwise filters them using
+  // [annotation_keys][AlertListWidget.annotation_keys].
+  bool show_all_annotations = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects alert annotations to display by their map keys.
+  repeated string annotation_keys = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Limits the number of returned items.
+  int32 page_size = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Groups a multi-alert into one response item when `true`.
+  bool group_multi_alert = 10 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Groups the treemap by label names; their order defines drilldown levels.
+  repeated string group_by_labels = 11 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Applies all [group_by_labels][AlertListWidget.group_by_labels] in one drilldown level when `true`.
+  bool all_labels_grouping = 12 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses manual layout instead of automatic layout.
+  optional bool manual_layout = 13 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the number of columns per row for manual layout.
+  optional int64 columns_per_row = 14 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the minimum number of rows for manual layout.
+  optional int64 min_rows_count = 15 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Displays alerts as compact cards of fixed height.
+  optional bool compact_layout = 16 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

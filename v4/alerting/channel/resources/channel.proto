@@ -4,8 +4,8 @@ package monium.api.v4;
 
 import "google/api/field_behavior.proto";
 import "google/protobuf/duration.proto";
+import "v4/alerting/alert/enums/alert_severity.proto";
 import "v4/alerting/alert/enums/evaluation_status.proto";
-import "v4/alerting/alert/enums/severity.proto";
 import "v4/common/resource_audit.proto";
 import "v4/common/resource_management.proto";
 
@@ -132,7 +132,7 @@ message Channel {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated Severity default_for_alert_severity = 27 [
+  repeated AlertSeverity default_for_alert_severity = 27 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

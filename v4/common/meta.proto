@@ -7,7 +7,7 @@ option java_multiple_files = true;
 option java_outer_classname = "MetaProto";
 option java_package = "monium.api.v4";
 
-// Contains parallel arrays of log metadata keys and values.
+// Contains parallel arrays of metadata keys and values.
 message Meta {
   repeated string keys = 1;
   repeated MetaValue values = 2;

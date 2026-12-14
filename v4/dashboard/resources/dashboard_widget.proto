@@ -1,0 +1,79 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import public "v4/dashboard/resources/alert_list_widget.proto";
+import public "v4/dashboard/resources/alert_widget.proto";
+import "v4/dashboard/resources/chart_widget.proto";
+import public "v4/dashboard/resources/dashboard_links.proto";
+import public "v4/dashboard/resources/escalation_widget.proto";
+import public "v4/dashboard/resources/group_widget.proto";
+import public "v4/dashboard/resources/iframe_widget.proto";
+import public "v4/dashboard/resources/juggler_widget.proto";
+import "v4/dashboard/resources/multi_source_chart_widget.proto";
+import public "v4/dashboard/resources/slo_list_widget.proto";
+import public "v4/dashboard/resources/text_widget.proto";
+import public "v4/dashboard/resources/title_widget.proto";
+import public "v4/dashboard/resources/widget_layout_position.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "DashboardWidgetProto";
+option java_package = "monium.api.v4";
+
+message Widget {
+  WidgetLayoutPosition position = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof widget {
+    TextWidget text = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    TitleWidget title = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    ChartWidget chart = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertListWidget alert_list = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    AlertWidget alert = 6 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    IframeWidget iframe = 7 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    JugglerWidget juggler = 8 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationWidget escalation = 9 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    MultiSourceChartWidget multi_source_chart = 10 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    GroupWidget group = 11 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SloListWidget slo_list = 12 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  repeated LinkItem links = 13 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

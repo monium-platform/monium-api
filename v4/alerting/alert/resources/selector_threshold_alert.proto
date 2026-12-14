@@ -18,8 +18,8 @@ option java_package = "monium.api.v4";
 message SelectorThresholdAlert {
   option deprecated = true;
 
-  // Selectors that query data to be checked.
-  string selectors = 1 [
+  // Selects the metrics to check, for example `{service="api", sensor="latency"}`.
+  string selector = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

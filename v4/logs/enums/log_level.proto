@@ -8,7 +8,6 @@ option java_outer_classname = "LogLevelProto";
 option java_package = "monium.api.v4";
 
 // Specifies the severity level of a log entry.
-// Additional values may be added in future versions.
 enum LogLevel {
   LOG_LEVEL_UNSPECIFIED = 0;
   LOG_LEVEL_TRACE = 1;

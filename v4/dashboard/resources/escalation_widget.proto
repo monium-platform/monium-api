@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "EscalationWidgetProto";
+option java_package = "monium.api.v4";
+
+message EscalationWidget {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string escalations = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Limits the number of displayed items.
+  int64 max_count = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool show_only_running = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

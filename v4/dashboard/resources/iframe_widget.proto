@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "IframeWidgetProto";
+option java_package = "monium.api.v4";
+
+message IframeWidget {
+  string url = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string description = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

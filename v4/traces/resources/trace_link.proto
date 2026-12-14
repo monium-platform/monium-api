@@ -21,7 +21,7 @@ message TraceLink {
   ];
 
   // Uses Solomon selector syntax for trace filtering.
-  string selectors = 3 [
+  string selector = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }

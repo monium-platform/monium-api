@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/dashboard/enums/widget_title_size.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "TitleWidgetProto";
+option java_package = "monium.api.v4";
+
+message TitleWidget {
+  string text = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  WidgetTitleSize size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

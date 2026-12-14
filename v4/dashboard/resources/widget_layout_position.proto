@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "WidgetLayoutPositionProto";
+option java_package = "monium.api.v4";
+
+message WidgetLayoutPosition {
+  // Specifies the horizontal coordinate of the top-left corner.
+  int32 x = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the vertical coordinate of the top-left corner.
+  int32 y = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int32 w = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int32 h = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

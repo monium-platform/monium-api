@@ -128,7 +128,7 @@ message ListDashboardsRequest {
   // Timestamp operators are `=`, `==`, `!=`, `!==`, `<`, `<=`, `>` and `>=`; glob and regex are unsupported.
   // Stored timestamps have millisecond precision. Comparisons preserve fractional timestamp boundaries;
   // `=`/`==` with a sub-millisecond timestamp match nothing; `!=`/`!==` match every timestamp.
-  // Raw v3 names such as `created_at`, unsupported fields and invalid expressions return `INVALID_ARGUMENT`.
+  // Unsupported fields and invalid expressions return `INVALID_ARGUMENT`.
   string selector = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -288,12 +288,11 @@ message SuggestDashboardLabelValuesRequest {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Selects an exact, nonempty v4 label name as returned by SuggestDashboardLabelNames.
+  // Selects an exact, nonempty label name as returned by SuggestDashboardLabelNames.
   // Use `name` for the dashboard title, `resource_management.managed_by` for its manager,
   // `resource_audit.created_by` or `resource_audit.updated_by` for audit authors, and `labels.<key>`
   // for custom labels. Custom keys are not renamed. Empty returns `INVALID_ARGUMENT`.
   // `resource_audit.create_time` returns ISO-8601 timestamp values usable in quoted timestamp predicates.
-  // Raw v3 names such as `created_at` return `INVALID_ARGUMENT`.
   string label_name = 3 [
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).string.min_len = 1

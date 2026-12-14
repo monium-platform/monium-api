@@ -1,0 +1,76 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/common/url_link.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "DashboardLinksProto";
+option java_package = "monium.api.v4";
+
+message LinkItem {
+  oneof type {
+    Link link = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    LinkItemLinkGroup group = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message Link {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool open_in_new_tab = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof type {
+    // Accepts a URL template with Mustache expressions (`{{expression}}`). Supports dashboard parameters and
+    // the time-range variables `__from:<format>` and `__to:<format>`, where `<format>` is `iso`, `seconds`,
+    // or `milliseconds`.
+    UrlLink external = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    LinkDashboard dashboard = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message LinkDashboard {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Looks up a dashboard by its stable ID within the project.
+  string dashboard_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool apply_time_range = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Passes parameter values when opening the linked dashboard; see [Parametrization][].
+  map<string, string> parameters = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message LinkItemLinkGroup {
+  string name = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated LinkItem items = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

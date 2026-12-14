@@ -4,9 +4,9 @@ package monium.api.v4;
 
 import "google/api/field_behavior.proto";
 import "v4/alerting/alert/enums/alert_batching_policy.proto";
+import "v4/alerting/alert/enums/alert_severity.proto";
 import "v4/alerting/alert/enums/alert_status.proto";
 import "v4/alerting/alert/enums/alert_type.proto";
-import "v4/alerting/alert/enums/severity.proto";
 import "v4/alerting/alert/resources/alert_from_template.proto";
 import "v4/alerting/alert/resources/alert_links.proto";
 import "v4/alerting/alert/resources/alert_models.proto";
@@ -131,7 +131,7 @@ message Alert {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  Severity severity = 25 [
+  AlertSeverity severity = 25 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

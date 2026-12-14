@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "v4/common/enums/sort_order.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloListWidgetProto";
+option java_package = "monium.api.v4";
+
+message SloListWidget {
+  string project_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Filters results using a selector expression.
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof order_by {
+    SortOrder order_by_name = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SortOrder order_by_sli = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    SortOrder order_by_error_budget = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  string name = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects the displayed columns.
+  repeated ColumnData columns = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ColumnData {
+  string id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool selected = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

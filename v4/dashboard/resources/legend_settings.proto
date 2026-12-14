@@ -82,7 +82,6 @@ message LegendSettingsTableView {
 }
 
 message LegendSettingsSortRule {
-  // (-- Differs from [LegendSettingsTableViewColumn][] to support future composite sorting. --)
   oneof field {
     LegendColumnType type = 1 [
       (google.api.field_behavior) = OPTIONAL
