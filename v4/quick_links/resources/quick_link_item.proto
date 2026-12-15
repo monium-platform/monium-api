@@ -19,7 +19,7 @@ message QuickLinkItem {
     (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
-  // Requires exactly one kind for every node in Replace.
+  // Requires exactly one kind for every node.
   oneof kind {
     option (buf.validate.oneof).required = true;
 

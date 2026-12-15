@@ -15,31 +15,26 @@ option java_package = "monium.api.v4";
 
 // Represents the complete ordered menu belonging to one project.
 message QuickLinksTree {
-  // Identifies the project; omit on Replace or match the outer request's `project_id`.
   string project_id = 1 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
-  // Identifies the opaque menu revision. Required precondition on Replace,
-  // including for an empty or not yet stored menu.
-  // V4 clearing retains stored state and advances the version.
-  string etag = 2 [
-    (buf.validate.field).string.min_len = 1
-  ];
+  // Identifies the opaque revision of the stored menu. Omit on create and
+  // supply the current value on update or delete.
+  string etag = 2;
 
-  // Describes management of the entire menu. Omission on Replace clears both management fields.
   ResourceManagement resource_management = 3;
 
   // Contains root nodes in display order. Nesting defines parents, and each
-  // children array defines sibling order. Replace stores this complete tree;
-  // omitted nodes are removed without identity matching. Empty or omitted items
-  // clear the menu only with `allow_empty=true` on Replace.
+  // children array defines sibling order.
   repeated QuickLinksTreeNode items = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Contains server-assigned creation and modification details for the entire menu.
-  // Values supplied on Replace are ignored.
+  // Values supplied on create or update are ignored.
   ResourceAudit resource_audit = 1000 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
@@ -53,7 +48,7 @@ message QuickLinksTreeNode {
     expression: "this.children.size() == 0 || has(this.item.folder)"
   };
 
-  // Defines this node's display name and kind; required for every node in a replacement.
+  // Defines this node's display name and kind.
   QuickLinkItem item = 1 [
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).required = true
