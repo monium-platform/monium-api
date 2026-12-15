@@ -131,5 +131,7 @@
   "v4/quick_links/quick_links_service.proto":"monium/api/v4/quick_links/quick_links_service.proto",
   "v4/quick_links/resources/quick_link_item.proto":"monium/api/v4/quick_links/resources/quick_link_item.proto",
   "v4/quick_links/resources/quick_links_tree.proto":"monium/api/v4/quick_links/resources/quick_links_tree.proto",
-  "v4/traces/resources/trace_link.proto":"monium/api/v4/traces/resources/trace_link.proto"
+  "v4/traces/enums/span_status.proto":"monium/api/v4/traces/enums/span_status.proto",
+  "v4/traces/resources/trace_link.proto":"monium/api/v4/traces/resources/trace_link.proto",
+  "v4/traces/traces_export/resources/export_trace_entry.proto":"monium/api/v4/traces/traces_export/resources/export_trace_entry.proto"
 }

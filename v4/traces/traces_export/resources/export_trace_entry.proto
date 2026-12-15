@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "v4/common/labels.proto";
+import "v4/traces/enums/span_status.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "ExportTraceEntryProto";
+option java_package = "monium.api.v4";
+
+message ExportTraceEntry {
+  int64 start_time_unix_nano = 1;
+  string project = 2;
+  string service = 3;
+  string cluster = 4;
+  string trace_id = 5;
+  string span_id = 6;
+  string parent_span_id = 7;
+  string span_name = 8;
+  int64 duration_nano = 9;
+  SpanStatus status = 10;
+  string host = 11;
+  Labels labels = 12;
+}
