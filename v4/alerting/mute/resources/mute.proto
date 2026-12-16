@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "v4/alerting/mute/enums/mute_status.proto";
+import "v4/alerting/mute/resources/mute_conditions.proto";
+import "v4/common/resource_audit.proto";
+import "v4/common/resource_management.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MuteProto";
+option java_package = "monium.api.v4";
+
+// Suppresses matching alert notifications without disabling alert evaluation.
+message Mute {
+  // Uses the supplied ID on creation. Generates an ID if the supplied ID is empty or omitted.
+  string id = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  string project_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE
+  ];
+
+  // Carries an opaque concurrency token. Leave it empty on creation.
+  // An empty token skips the client freshness check on update.
+  // A supplied stale token returns `ABORTED`; the check is atomic with the update.
+  string etag = 3;
+
+  ResourceManagement resource_management = 4;
+
+  string name = 5 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  string description = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the related Tracker issue.
+  string ticket_id = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  MuteStatus status = 8 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Requires exactly one mute type; conditional types remain configured until explicitly deleted.
+  oneof type {
+    option (buf.validate.oneof).required = true;
+
+    // Applies the mute to matching targets during a fixed time interval.
+    // For existing Infra mutes with a finite schedule and no events, preserves the selector groups,
+    // start time, end time, and retention base.
+    SelectorMute selector = 9 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    InfraEventMute infra_event = 10 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Keeps the mute active indefinitely for matching targets when no alert conditions are specified.
+    // Also represents always-active Infra mutes with no events or expiration, preserving their target selectors.
+    CheckAlertMute check_alert = 11 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  // Identifies the service provider that manages the mute; uses `Custom` for user-created mutes.
+  string service_provider = 12 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Filters in ListMutes use `labels.<key>` to match these labels.
+  map<string, string> labels = 13 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  ResourceAudit resource_audit = 1000 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}

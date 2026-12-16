@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MuteStatusProto";
+option java_package = "monium.api.v4";
+
+enum MuteStatus {
+  MUTE_STATUS_UNSPECIFIED = 0;
+  // Has not reached the scheduled start time.
+  MUTE_STATUS_PENDING = 1;
+  MUTE_STATUS_ACTIVE = 2;
+  // Has ended but has not yet been archived.
+  MUTE_STATUS_EXPIRED = 3;
+  // Is excluded from evaluation but remains available through the API until retention expires.
+  MUTE_STATUS_ARCHIVED = 4;
+  // Awaits evaluation of an Infra event or alert condition.
+  MUTE_STATUS_CONDITIONAL = 5;
+  // Is inactive because its condition is not satisfied.
+  MUTE_STATUS_IDLE = 6;
+}

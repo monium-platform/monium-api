@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/mute/enums/mute_check_operator.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MuteConditionsProto";
+option java_package = "monium.api.v4";
+
+message SelectorMute {
+  option (buf.validate.message).cel = {
+    id: "selector_mute.time_range"
+    message: "start_time must precede end_time"
+    expression: "!has(this.start_time) || !has(this.end_time) || this.start_time < this.end_time"
+  };
+  option (buf.validate.message).cel = {
+    id: "selector_mute.ttl_base_time"
+    message: "ttl_base_time must not precede end_time"
+    expression: "!has(this.ttl_base_time) || !has(this.end_time) || this.ttl_base_time >= this.end_time"
+  };
+
+  // Matches alert and sub-alert labels using Solomon selector syntax, for example `alert.id = "prod-*", sub_alert.labels.host = "api-*"`.
+  // Requires at least one nonempty group; combines predicates within a group with AND and groups with OR.
+  repeated string selectors = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      items: { string: { pattern: "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]" } }
+    }
+  ];
+
+  // Sets the inclusive start of the mute interval. Must precede `end_time`.
+  // On creation, an omitted start defaults to the creation time. The resulting interval must be nonempty.
+  // Provide a start time when replacing the whole interval on update.
+  google.protobuf.Timestamp start_time = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the exclusive end of the mute interval.
+  google.protobuf.Timestamp end_time = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Starts the retention period after which the mute is deleted. Defaults to `end_time` and must not precede it.
+  google.protobuf.Timestamp ttl_base_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message InfraEventMute {
+  // Activates the mute while any matching Infra event is active.
+  repeated MuteInfraEvent events = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = { min_items: 1 }
+  ];
+
+  // Matches alert and sub-alert labels using Solomon selector syntax, for example `alert.id = "prod-*", sub_alert.labels.host = "api-*"`.
+  // Requires at least one nonempty group; combines predicates within a group with AND and groups with OR.
+  repeated string selectors = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      items: { string: { pattern: "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]" } }
+    }
+  ];
+}
+
+message MuteInfraEvent {
+  // Identifies the Infra service whose events are matched.
+  int64 service_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).int64 = { gte: 1, lte: 2147483647 }
+  ];
+
+  // Matches Infra event attributes using Solomon selector syntax.
+  string event_selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message CheckAlertMute {
+  option (buf.validate.message).cel = {
+    id: "check_alert_mute.operator_for_alert_selectors"
+    message: "operator must be UNSPECIFIED for an empty alert_selectors list and AND or OR otherwise"
+    expression: "(size(this.alert_selectors) == 0) == (this.operator == 0)"
+  };
+
+  // Matches alert and sub-alert labels using Solomon selector syntax, for example `alert.id = "prod-*", sub_alert.labels.host = "api-*"`.
+  // Requires at least one nonempty group; combines predicates within a group with AND and groups with OR.
+  repeated string selectors = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      items: { string: { pattern: "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]" } }
+    }
+  ];
+
+  // Uses Solomon selector syntax to select the alerts whose evaluation states control the mute.
+  // An empty selector string selects all alerts in the project for that check.
+  // Tests for ALARM unless a `status` predicate selects another evaluation state.
+  // With no alert selectors and an unspecified operator, the mute is active for matching targets.
+  repeated string alert_selectors = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Combines the conditions selected by `alert_selectors` using AND or OR.
+  // Uses `MUTE_CHECK_OPERATOR_UNSPECIFIED` when `alert_selectors` is empty.
+  MuteCheckOperator operator = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum.defined_only = true
+  ];
+
+  // Retains the specified interval. It has no effect on condition evaluation.
+  // Defaults to zero. The interval must be a nonnegative whole number of seconds.
+  google.protobuf.Duration reflection_window = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).duration.gte = { seconds: 0 },
+    (buf.validate.field).cel = {
+      id: "check_alert_mute.reflection_window.whole_seconds"
+      message: "reflection_window must be a whole number of seconds"
+      expression: "this == duration(string(this.getSeconds()) + 's')"
+    }
+  ];
+}

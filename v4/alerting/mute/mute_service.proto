@@ -1,0 +1,240 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "v4/alerting/mute/resources/mute.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MuteServiceProto";
+option java_package = "monium.api.v4";
+
+service MuteService {
+  rpc GetMute(GetMuteRequest) returns (Mute) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/mutes/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ListMutes(ListMutesRequest) returns (ListMutesResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/mutes"
+    };
+    option (google.api.method_signature) = "project_id";
+  }
+
+  rpc CreateMute(CreateMuteRequest) returns (Mute) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{mute.project_id}/mutes"
+      body: "mute"
+    };
+    option (google.api.method_signature) = "mute";
+  }
+
+  rpc UpdateMute(UpdateMuteRequest) returns (Mute) {
+    option (google.api.http) = {
+      patch: "/api/v4/projects/{mute.project_id}/mutes/{mute.id}"
+      body: "mute"
+    };
+    option (google.api.method_signature) = "mute,update_mask";
+  }
+
+  rpc DeleteMute(DeleteMuteRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v4/projects/{project_id}/mutes/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ReadMuteStats(ReadMuteStatsRequest) returns (ReadMuteStatsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:readMuteStats"
+      body: "*"
+    };
+  }
+}
+
+message GetMuteRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+message ListMutesRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Uses `next_page_token` from the previous response; empty selects the first page.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Orders by `name` or `status`; uses ascending order unless suffixed with ` desc`.
+  string order_by = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Matches mute fields using Monium selector syntax, for example `name = "prod-*"` or `status == "ACTIVE"`.
+  // Combines comma-separated predicates with AND. Supports `id`, `name`, `status`, `service_provider`,
+  // `description`, `ticket_id`, `created_by`, `type`, and `labels.<key>`.
+  // Everything after `labels.` is the label key, so `labels.config.hash == "abc123"` matches `config.hash`.
+  string selector = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Returns all fields when absent or set to `*`; otherwise returns only the selected Mute fields.
+  google.protobuf.FieldMask read_mask = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListMutesResponse {
+  repeated Mute mutes = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Is empty when there are no more mutes to return.
+  string next_page_token = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message CreateMuteRequest {
+  option (buf.validate.message).cel = {
+    id: "mute.project_id"
+    message: "mute.project_id is required"
+    expression: "!has(this.mute) || this.mute.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "mute.id"
+    message: "mute.id must contain 1 to 64 ASCII letters, digits, dots, underscores or hyphens when supplied"
+    expression: "!has(this.mute) || this.mute.id == '' || this.mute.id.matches('^[A-Za-z0-9_.-]{1,64}$')"
+  };
+  option (buf.validate.message).cel = {
+    id: "mute.etag"
+    message: "mute.etag must be empty on creation"
+    expression: "!has(this.mute) || this.mute.etag == ''"
+  };
+
+  // Requires `mute.project_id` to identify the project where the mute is created.
+  Mute mute = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+message UpdateMuteRequest {
+  option (buf.validate.message).cel = {
+    id: "mute.required"
+    message: "mute is required"
+    expression: "has(this.mute)"
+  };
+  option (buf.validate.message).cel = {
+    id: "mute.project_id"
+    message: "mute.project_id is required"
+    expression: "!has(this.mute) || this.mute.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+  option (buf.validate.message).cel = {
+    id: "mute.id"
+    message: "mute.id is required"
+    expression: "!has(this.mute) || this.mute.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "mute.selector.start_time"
+    message: "mute.selector.start_time is required when replacing the selector or setting its start time"
+    expression: "!has(this.mute) || !has(this.mute.selector) || has(this.mute.selector.start_time) || "
+                "(has(this.update_mask) && !this.update_mask.paths.exists(path, "
+                "path in ['*', 'selector', 'selector.start_time']))"
+  };
+
+  // Validates the resulting mute after applying the update mask.
+  Mute mute = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).ignore = IGNORE_ALWAYS
+  ];
+
+  // Replaces all mutable fields when absent or set to `*`.
+  // An explicitly empty mask checks access and any supplied `etag`, then returns the existing mute unchanged.
+  // Updates only selected fields for a nonempty mask, including resets to default values.
+  // The `labels` path replaces the entire map. An empty map clears all labels.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).cel = {
+      id: "update_mask.mutable_paths"
+      message: "update_mask must contain only mutable fields or a single wildcard"
+      expression: "this.paths == ['*'] || this.paths.all(path, path in ["
+                  "'resource_management', 'resource_management.managed_by', 'resource_management.managed_link', "
+                  "'name', 'description', 'ticket_id', 'service_provider', 'labels', "
+                  "'selector', 'selector.selectors', 'selector.start_time', 'selector.end_time', 'selector.ttl_base_time', "
+                  "'infra_event', 'infra_event.events', 'infra_event.selectors', "
+                  "'check_alert', 'check_alert.selectors', 'check_alert.alert_selectors', "
+                  "'check_alert.operator', 'check_alert.reflection_window'])"
+    }
+  ];
+}
+
+message DeleteMuteRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Requests deletion only if the mute still matches the supplied `etag`. An empty `etag` skips this check.
+  // The check and deletion are atomic. A stale `etag` returns `ABORTED` and leaves the mute unchanged.
+  // If conditional deletion is unavailable, a nonempty `etag` returns `UNIMPLEMENTED` without deleting the mute.
+  string etag = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadMuteStatsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+message ReadMuteStatsResponse {
+  int64 count_pending = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 count_active = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 count_expired = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int64 count_archived = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}

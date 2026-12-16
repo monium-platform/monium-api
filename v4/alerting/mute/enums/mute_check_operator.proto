@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MuteCheckOperatorProto";
+option java_package = "monium.api.v4";
+
+enum MuteCheckOperator {
+  MUTE_CHECK_OPERATOR_UNSPECIFIED = 0;
+  MUTE_CHECK_OPERATOR_AND = 1;
+  MUTE_CHECK_OPERATOR_OR = 2;
+}
