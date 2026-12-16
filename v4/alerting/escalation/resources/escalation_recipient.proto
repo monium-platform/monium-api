@@ -1,0 +1,420 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "v4/alerting/channel/resources/channel.proto";
+import "v4/alerting/escalation/enums/escalation_duty_kind.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "EscalationRecipientProto";
+option java_package = "monium.api.v4";
+
+// Selects the delivery method and target for an escalation step.
+message EscalationRecipient {
+  oneof recipient {
+    option (buf.validate.oneof).required = true;
+
+    EscalationSmsRecipient sms = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationTelegramRecipient telegram = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationYandexMessengerRecipient yandex_messenger = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationSlackRecipient slack = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationEmailRecipient email = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationPhoneRecipient phone = 6 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationWebhookRecipient webhook = 7 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationTrackerRecipient tracker = 8 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationFunctionRecipient function = 9 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationPushRecipient push = 10 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message EscalationSmsRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.sms_target"
+    message: "provide at least one recipient target"
+    expression: "size(this.internal) > 0 || size(this.external) > 0"
+  };
+
+  repeated EscalationInternalTarget internal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationExternalTarget external = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationTelegramRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.telegram_target"
+    message: "provide at least one recipient target"
+    expression: "size(this.internal) > 0 || size(this.chat) > 0 || size(this.external) > 0"
+  };
+
+  repeated EscalationInternalTarget internal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationTelegramChat chat = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationExternalTarget external = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sends and pins the message without a notification. Applies only to internal recipients.
+  bool silent = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationTelegramChat {
+  // Identifies a chat by its name in the project.
+  string project_chat = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Uses the general topic when zero.
+  int64 topic_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationYandexMessengerRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.yandexmessenger_target"
+    message: "provide at least one recipient target"
+    expression: "size(this.internal) > 0 || size(this.chat_name) > 0 || size(this.chat) > 0 || size(this.external) > 0"
+  };
+
+  repeated EscalationInternalTarget internal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string chat_name = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationYandexMessengerChat chat = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationExternalTarget external = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationYandexMessengerChat {
+  // Identifies a chat by its name in the project.
+  string project_chat = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+message EscalationSlackRecipient {
+  repeated string chat_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated.min_items = 1
+  ];
+}
+
+message EscalationEmailRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.email_target"
+    message: "provide at least one recipient target"
+    expression: "size(this.internal) > 0 || size(this.email) > 0 || size(this.external) > 0"
+  };
+
+  repeated EscalationInternalTarget internal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated string email = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationExternalTarget external = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationPhoneRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.phone_target"
+    message: "provide an internal target, external target, or duty pool"
+    expression: "size(this.internal) > 0 || size(this.external) > 0 || has(this.duty_pool)"
+  };
+  option (buf.validate.message).cel = {
+    id: "escalation.phone_duty_pool"
+    message: "internal targets and a duty pool cannot be set together"
+    expression: "size(this.internal) == 0 || !has(this.duty_pool)"
+  };
+
+  repeated EscalationInternalTarget internal = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  repeated EscalationExternalTarget external = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Calls primary and backup duty officers in order across shifts. Mutually exclusive with `internal`.
+  EscalationDutyPool duty_pool = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationWebhookRecipient {
+  option (buf.validate.message).cel = {
+    id: "escalation.webhook_target"
+    message: "provide a webhook URL or an external target"
+    expression: "this.url != '' || size(this.external) > 0"
+  };
+
+  string url = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  int32 max_attempts = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  repeated EscalationExternalTarget external = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationTrackerRecipient {
+  string queue = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Adds up to ten components when creating an issue.
+  repeated string components = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).repeated.max_items = 10
+  ];
+
+  string priority = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  EscalationTrackerAssignee assignee = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Adds up to ten followers when creating an issue.
+  repeated EscalationInternalTarget followers = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).repeated.max_items = 10
+  ];
+
+  // Adds up to ten tags when creating an issue.
+  repeated string tags = 6 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).repeated.max_items = 10
+  ];
+
+  // Defaults to the ABC service of the target project.
+  string abc_service = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationTrackerAssignee {
+  oneof target {
+    string login = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationDuty abc_duty = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message EscalationFunctionRecipient {
+  // Identifies the cloud function.
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Identifies the service account used to manage the function.
+  string service_account = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  CloudFunctionChannelFunctionChannelOptions options = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message EscalationPushRecipient {
+  repeated EscalationExternalTarget external = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated.min_items = 1
+  ];
+}
+
+message EscalationInternalTarget {
+  oneof target {
+    option (buf.validate.oneof).required = true;
+
+    // Identifies a Staff user.
+    string login = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Targets all members of the ABC service. Uses the slug without the `svc_` prefix.
+    string abc_service = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Targets a particular role in an ABC service.
+    string abc_role = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Targets the current duty officer.
+    EscalationDuty abc_duty = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Targets the members of a Staff group, including child groups.
+    string staff_group = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Targets the owner of the ABC service.
+    string abc_owner = 6 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationAbcServiceRole abc_service_role = 7 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    EscalationAbcServiceScope abc_service_scope = 8 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message EscalationExternalTarget {
+  oneof target {
+    option (buf.validate.oneof).required = true;
+
+    // Identifies an external user.
+    string subject_id = 1 [
+      (google.api.field_behavior) = OPTIONAL,
+      (buf.validate.field).string.min_len = 1
+    ];
+  }
+}
+
+message EscalationDuty {
+  // Uses the ABC service slug without the `svc_` prefix.
+  string service = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the duty schedule by slug.
+  string slug = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  EscalationDutyKind kind = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationAbcServiceRole {
+  // Uses the ABC service slug without the `svc_` prefix.
+  string service = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  oneof identifier {
+    // Identifies the role by its slug.
+    string role = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Identifies the role by its globally unique ID.
+    int32 id = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message EscalationAbcServiceScope {
+  // Uses the ABC service slug without the `svc_` prefix.
+  string service = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Targets members with roles in this scope and deduplicates them by login.
+  string scope = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message EscalationDutyPool {
+  // Uses the ABC service slug without the `svc_` prefix.
+  string service = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Identifies the duty schedule by slug.
+  string slug = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Limits the number of users to call sequentially. Zero means no limit.
+  int32 max_users = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Uses past primary duty officers in place of future primary duty officers in the remaining group.
+  bool reversed = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
