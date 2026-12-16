@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/common/url_link.proto";
 import "v4/dashboard/resources/dashboard_links.proto";
@@ -28,6 +29,8 @@ message AlertLink {
   ];
 
   oneof type {
+    option (buf.validate.oneof).required = true;
+
     UrlLink external = 4 [
       (google.api.field_behavior) = OPTIONAL
     ];
@@ -48,6 +51,8 @@ message AlertLink {
 
 message AlertLinkItem {
   oneof type {
+    option (buf.validate.oneof).required = true;
+
     AlertLink link = 1 [
       (google.api.field_behavior) = OPTIONAL
     ];

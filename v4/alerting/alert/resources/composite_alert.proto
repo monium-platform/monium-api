@@ -62,16 +62,6 @@ message BasicCount {
   bool force_error = 6 [
     (google.api.field_behavior) = OPTIONAL
   ];
-
-  bool ignore_no_data = 7 [
-    deprecated = true,
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool ignore_error = 8 [
-    deprecated = true,
-    (google.api.field_behavior) = OPTIONAL
-  ];
 }
 
 message BasicPercentage {
@@ -97,16 +87,6 @@ message BasicPercentage {
   ];
 
   repeated EvaluationStatus warn_statuses = 6 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool ignore_no_data = 7 [
-    deprecated = true,
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool ignore_error = 8 [
-    deprecated = true,
     (google.api.field_behavior) = OPTIONAL
   ];
 }

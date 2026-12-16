@@ -40,11 +40,11 @@ message SelectorThresholdAlert {
 
 message PredicateRule {
   ThresholdType type = 1 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED
   ];
 
   Compare comparison = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = REQUIRED
   ];
 
   double threshold = 3 [

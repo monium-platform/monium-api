@@ -39,11 +39,11 @@ message LogAlert {
   ];
 
   string rule_id = 7 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   int64 rule_version = 8 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   MetricAlertSettings settings = 9 [
