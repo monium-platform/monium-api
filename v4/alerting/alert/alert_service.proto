@@ -141,7 +141,8 @@ message ListAlertsRequest {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Uses `next_page_token` from the previous response; empty selects the first page.
+  // Use the previous response's next_page_token with the same query. Only page_size may change.
+  // Leave empty for the first page.
   string page_token = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -212,7 +213,8 @@ message DeleteAlertRequest {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Skips the client freshness check when empty; otherwise checks the token atomically with deletion.
+  // If set, the service checks the current version before deletion and returns ABORTED on mismatch.
+  // A concurrent update after this check can still be deleted. Leave empty to skip the check.
   string etag = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
