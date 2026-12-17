@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "annotations/terraform.proto";
 import "google/api/field_behavior.proto";
 import "v4/alerting/alert/enums/alert_batching_policy.proto";
 import "v4/alerting/alert/enums/alert_severity.proto";
@@ -29,6 +30,7 @@ option java_outer_classname = "AlertProto";
 option java_package = "monium.api.v4";
 
 message Alert {
+  option (monium.api.terraform_resource) = true;
   string id = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];

@@ -1,6 +1,8 @@
 {
   ".":"monium/api/public",
   "annotations/experimental.proto":"monium/api/public/annotations/experimental.proto",
+  "annotations/operation_info.proto":"monium/api/public/annotations/operation_info.proto",
+  "annotations/terraform.proto":"monium/api/public/annotations/terraform.proto",
   "v4/alerting/alert/alert_service.proto":"monium/api/public/v4/alerting/alert/alert_service.proto",
   "v4/alerting/alert/enums/alert_batching_policy.proto":"monium/api/public/v4/alerting/alert/enums/alert_batching_policy.proto",
   "v4/alerting/alert/enums/alert_resource_severity.proto":"monium/api/public/v4/alerting/alert/enums/alert_resource_severity.proto",

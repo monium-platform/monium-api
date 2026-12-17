@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "annotations/terraform.proto";
 import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/alerting/mute/enums/mute_status.proto";
@@ -16,6 +17,7 @@ option java_package = "monium.api.v4";
 
 // Suppresses matching alert notifications without disabling alert evaluation.
 message Mute {
+  option (monium.api.terraform_resource) = true;
   // Uses the supplied ID on creation. Generates an ID if the supplied ID is empty or omitted.
   string id = 1 [
     (google.api.field_behavior) = OPTIONAL,

@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "annotations/terraform.proto";
 import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/alerting/alert/enums/evaluation_status.proto";
@@ -16,6 +17,7 @@ option java_package = "monium.api.v4";
 
 // Routes notifications from matching alerts to project channels and escalation policies.
 message NotificationRule {
+  option (monium.api.terraform_resource) = true;
   // Uses a client-supplied ID or generates one if empty on creation.
   // Repeating creation with the same ID and configuration returns the existing rule.
   // If that ID exists with different configuration, creation returns `ALREADY_EXISTS`.
