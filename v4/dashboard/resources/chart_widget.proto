@@ -22,67 +22,150 @@ message ChartWidget {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  ChartWidgetQueries queries = 2 [
+  repeated ChartTarget targets = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  ChartVisualizationSettings visualization_settings = 3 [
+  repeated ChartDataSource data_sources = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated ChartSeriesOverrides series_overrides = 4 [
+  ChartVisualizationSettings visualization_settings = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  ChartNameHidingSettings name_hiding_settings = 5 [
+  repeated ChartSeriesOverrides series_overrides = 5 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  string description = 6 [
+  ChartNameHidingSettings name_hiding_settings = 6 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  string name = 7 [
+  string description = 7 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  bool display_legend = 8 [
+  string name = 8 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool display_legend = 9 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Fixes the chart time interval.
-  ChartFreezeDuration freeze = 9 [
+  ChartFreezeDuration freeze = 10 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Configures repeated panels or rows.
-  ChartRepeatSettings repeat = 10 [
+  ChartRepeatSettings repeat = 11 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  Thresholds thresholds = 11 [
+  Thresholds thresholds = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  InfraEventSources event_sources = 12 [
+  InfraEventSources event_sources = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated Overlay overlays = 13 [
+  repeated Overlay overlays = 14 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  LegendSettings legend_settings = 14 [
+  LegendSettings legend_settings = 15 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  Visibility name_visibility = 15 [
+  Visibility name_visibility = 16 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
 
-message ChartWidgetQueries {
-  repeated ChartWidgetQueriesTarget targets = 1 [
+message ChartTarget {
+  oneof target {
+    MonitoringChartTarget monitoring_target = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    PrometheusChartTarget prometheus_target = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message MonitoringChartTarget {
+  string data_source_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string query = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool text_mode = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool hidden = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
+  ];
+}
+
+message PrometheusChartTarget {
+  string data_source_id = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string workspace_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string query = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool text_mode = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  bool hidden = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 6 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
+  ];
+
+  // Accepts the minimum step as a raw string.
+  string step = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ChartDataSource {
+  oneof data_source {
+    MonitoringChartDataSource monitoring_data_source = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    PrometheusChartDataSource prometheus_data_source = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message MonitoringChartDataSource {
+  string id = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -91,21 +174,13 @@ message ChartWidgetQueries {
   ];
 }
 
-message ChartWidgetQueriesTarget {
-  string query = 1 [
+message PrometheusChartDataSource {
+  string id = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  bool text_mode = 2 [
+  // Specifies the grid step in milliseconds.
+  int64 step = 2 [
     (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool hidden = 3 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  string name = 4 [
-    (google.api.field_behavior) = OPTIONAL,
-    (google.api.field_behavior) = NON_EMPTY_DEFAULT
   ];
 }

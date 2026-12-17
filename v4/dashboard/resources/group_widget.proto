@@ -10,7 +10,6 @@ import "v4/dashboard/resources/dashboard_links.proto";
 import "v4/dashboard/resources/escalation_widget.proto";
 import "v4/dashboard/resources/iframe_widget.proto";
 import "v4/dashboard/resources/juggler_widget.proto";
-import "v4/dashboard/resources/multi_source_chart_widget.proto";
 import "v4/dashboard/resources/slo_list_widget.proto";
 import "v4/dashboard/resources/text_widget.proto";
 import "v4/dashboard/resources/title_widget.proto";
@@ -92,15 +91,11 @@ message GroupWidgetChildWidget {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    MultiSourceChartWidget multi_source_chart = 11 [
+    AlertListWidget alert_list = 11 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    AlertListWidget alert_list = 12 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    SloListWidget slo_list = 13 [
+    SloListWidget slo_list = 12 [
       (google.api.field_behavior) = OPTIONAL
     ];
   }

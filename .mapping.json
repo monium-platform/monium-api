@@ -123,7 +123,6 @@
   "v4/dashboard/resources/iframe_widget.proto":"monium/api/v4/dashboard/resources/iframe_widget.proto",
   "v4/dashboard/resources/juggler_widget.proto":"monium/api/v4/dashboard/resources/juggler_widget.proto",
   "v4/dashboard/resources/legend_settings.proto":"monium/api/v4/dashboard/resources/legend_settings.proto",
-  "v4/dashboard/resources/multi_source_chart_widget.proto":"monium/api/v4/dashboard/resources/multi_source_chart_widget.proto",
   "v4/dashboard/resources/overlay.proto":"monium/api/v4/dashboard/resources/overlay.proto",
   "v4/dashboard/resources/slo_list_widget.proto":"monium/api/v4/dashboard/resources/slo_list_widget.proto",
   "v4/dashboard/resources/table_settings.proto":"monium/api/v4/dashboard/resources/table_settings.proto",

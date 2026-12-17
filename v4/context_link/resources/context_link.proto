@@ -6,7 +6,6 @@ import "google/api/field_behavior.proto";
 import "v4/common/resource_audit.proto";
 import "v4/common/resource_management.proto";
 import "v4/dashboard/resources/chart_widget.proto";
-import "v4/dashboard/resources/multi_source_chart_widget.proto";
 
 option go_package = "github.com/monium/api/v4";
 option java_multiple_files = true;
@@ -97,17 +96,10 @@ message UrlContextLink {
 }
 
 message MetricExplorerContextLink {
-  oneof metric_explorer_chart {
-    // Opens the chart in Metric Explorer; queries support `{{expression}}` interpolation.
-    ChartWidget chart = 1 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    // Opens the multi-source chart in Metric Explorer; queries support `{{expression}}` interpolation.
-    MultiSourceChartWidget multi_source_chart = 2 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-  }
+  // Opens the chart in Metric Explorer; queries support `{{expression}}` interpolation.
+  ChartWidget chart = 1 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
 }
 
 message InterpolatedContextLink {
@@ -143,13 +135,8 @@ message InterpolatedUrlContextLink {
 }
 
 message InterpolatedMetricExplorerContextLink {
-  oneof metric_explorer_chart {
-    // Contains interpolated queries with additional source labels.
-    ChartWidget chart = 1;
-
-    // Contains interpolated queries with additional source labels.
-    MultiSourceChartWidget multi_source_chart = 2;
-  }
+  // Contains interpolated queries with additional source labels.
+  ChartWidget chart = 1;
 }
 
 // Supplies concrete label values for selector matching and template interpolation.

@@ -11,7 +11,6 @@ import public "v4/dashboard/resources/escalation_widget.proto";
 import public "v4/dashboard/resources/group_widget.proto";
 import public "v4/dashboard/resources/iframe_widget.proto";
 import public "v4/dashboard/resources/juggler_widget.proto";
-import "v4/dashboard/resources/multi_source_chart_widget.proto";
 import public "v4/dashboard/resources/slo_list_widget.proto";
 import public "v4/dashboard/resources/text_widget.proto";
 import public "v4/dashboard/resources/title_widget.proto";
@@ -60,20 +59,16 @@ message Widget {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    MultiSourceChartWidget multi_source_chart = 10 [
+    GroupWidget group = 10 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    GroupWidget group = 11 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    SloListWidget slo_list = 12 [
+    SloListWidget slo_list = 11 [
       (google.api.field_behavior) = OPTIONAL
     ];
   }
 
-  repeated LinkItem links = 13 [
+  repeated LinkItem links = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
