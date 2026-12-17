@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package monium.api.v4;
 
-import "annotations/terraform.proto";
 import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/common/infra_event_sources.proto";
@@ -23,7 +22,6 @@ option java_outer_classname = "DashboardProto";
 option java_package = "monium.api.v4";
 
 message Dashboard {
-  option (monium.api.terraform_resource) = true;
 
   // Identifies the dashboard with an immutable stable ID. Update requires this field regardless of the update
   // mask. On creation, an empty value requests a server-generated ID; caller-chosen IDs follow
