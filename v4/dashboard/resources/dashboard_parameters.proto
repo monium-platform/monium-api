@@ -50,29 +50,6 @@ message IntegerParameter {
   ];
 }
 
-message LabelValuesParameter {
-  string project_id = 1 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  // Filters metrics used for label values, for example `{cluster="prod", service="api"}`.
-  string selector = 2 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  string label_key = 3 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool multiselectable = 4 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  repeated string default_values = 5 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-}
-
 message Parameter {
   string name = 1 [
     (google.api.field_behavior) = OPTIONAL
@@ -83,54 +60,44 @@ message Parameter {
   ];
 
   oneof data {
-    LabelValuesParameter label_values = 3 [
-      deprecated = true,
+    CustomParameter custom = 3 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    CustomParameter custom = 4 [
+    TextParameter text = 4 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    TextParameter text = 5 [
+    IntegerParameter integer_parameter = 5 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    IntegerParameter integer_parameter = 6 [
+    DoubleParameter double_parameter = 6 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    DoubleParameter double_parameter = 7 [
+    TextValuesParameter text_values = 7 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    TextValuesParameter text_values = 8 [
+    ProjectParameter project_parameter = 8 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    ProjectParameter project_parameter = 9 [
+    WorkspaceParameter workspace_parameter = 9 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    WorkspaceParameter workspace_parameter = 10 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    QueryParameter query_parameter = 11 [
+    QueryParameter query_parameter = 10 [
       (google.api.field_behavior) = OPTIONAL
     ];
   }
 
-  bool hidden = 12 [
+  bool hidden = 11 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  string description = 13 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool grouped = 14 [
-    deprecated = true,
+  string description = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
@@ -147,11 +114,6 @@ message ParameterPresetValue {
 
 message Parametrization {
   repeated Parameter parameters = 1 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  string selector = 2 [
-    deprecated = true,
     (google.api.field_behavior) = OPTIONAL
   ];
 }
@@ -266,7 +228,7 @@ message LogsOverlayPresetValue {
 }
 
 message MonitoringQuerySource {
-  // Supports interpolation from another parameter value.
+  // Default project used when the selector does not specify a project.
   string project_id = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
