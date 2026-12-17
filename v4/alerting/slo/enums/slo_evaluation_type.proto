@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloEvaluationTypeProto";
+option java_package = "monium.api.v4";
+
+enum SloEvaluationType {
+  SLO_EVALUATION_TYPE_UNSPECIFIED = 0;
+
+  // Multiplies the child SLIs, each raised to its weight.
+  // Normalizes each weight by multiplying it by the number of children and dividing by the sum of weights.
+  SLO_EVALUATION_TYPE_LINEAR = 1;
+
+  // Subtracts the product of child unavailability values from 1, raising each value to its weight.
+  // Normalizes each weight as for `SLO_EVALUATION_TYPE_LINEAR`.
+  SLO_EVALUATION_TYPE_PARALLEL = 2;
+
+  // Returns a weighted sum of child SLIs after dividing each weight by the sum of weights.
+  SLO_EVALUATION_TYPE_WEIGHTED = 3;
+
+  // Divides the weighted sum of good events by the weighted sum of total events, using the supplied weights unchanged.
+  SLO_EVALUATION_TYPE_RAW_METRICS = 4;
+
+  // Returns the arithmetic mean of child SLIs without applying weights.
+  SLO_EVALUATION_TYPE_AVG = 5;
+
+  // Returns the largest child SLI without applying weights.
+  SLO_EVALUATION_TYPE_MAX = 6;
+
+  // Returns the smallest child SLI without applying weights.
+  SLO_EVALUATION_TYPE_MIN = 7;
+}

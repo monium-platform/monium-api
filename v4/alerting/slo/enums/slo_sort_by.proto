@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloSortByProto";
+option java_package = "monium.api.v4";
+
+enum SloSortBy {
+  SLO_SORT_BY_IMPACT = 0;
+  SLO_SORT_BY_SLI = 1;
+}

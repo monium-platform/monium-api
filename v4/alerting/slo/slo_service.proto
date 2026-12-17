@@ -1,0 +1,662 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "annotations/experimental.proto";
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/resources/evaluation_stats.proto";
+import "v4/alerting/slo/enums/slo_sort_by.proto";
+import "v4/alerting/slo/resources/slo.proto";
+import "v4/alerting/slo/resources/slo_evaluation.proto";
+import "v4/common/enums/sort_order.proto";
+import "v4/metrics/data/resources/timeseries_value.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloServiceProto";
+option java_package = "monium.api.v4";
+
+service SloService {
+  option (monium.api.service_experimental) = true;
+
+  rpc GetSlo(GetSloRequest) returns (Slo) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ListSlos(ListSlosRequest) returns (ListSlosResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos"
+    };
+    option (google.api.method_signature) = "project_id";
+  }
+
+  rpc CreateSlo(CreateSloRequest) returns (Slo) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{slo.project_id}/slos"
+      body: "slo"
+    };
+    option (google.api.method_signature) = "slo";
+  }
+
+  rpc UpdateSlo(UpdateSloRequest) returns (Slo) {
+    option (google.api.http) = {
+      patch: "/api/v4/projects/{slo.project_id}/slos/{slo.id}"
+      body: "slo"
+    };
+    option (google.api.method_signature) = "slo,update_mask";
+  }
+
+  rpc DeleteSlo(DeleteSloRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v4/projects/{project_id}/slos/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  // Returns the latest evaluation status without recomputing the SLO.
+  rpc ReadSloState(ReadSloStateRequest) returns (ReadSloStateResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos/{id}:readSloState"
+    };
+  }
+
+  rpc ReadSloEvaluationHistory(ReadSloEvaluationHistoryRequest) returns (ReadSloEvaluationHistoryResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos/{id}:readSloEvaluationHistory"
+    };
+  }
+
+  rpc ReadMultiSloEvaluationHistory(ReadMultiSloEvaluationHistoryRequest) returns (ReadMultiSloEvaluationHistoryResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos/{id}:readMultiSloEvaluationHistory"
+    };
+  }
+
+  rpc ReadSloEvaluationStatusesHistory(ReadSloEvaluationStatusesHistoryRequest) returns (ReadSloEvaluationStatusesHistoryResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:readSloEvaluationStatusesHistory"
+      body: "*"
+    };
+  }
+
+  rpc ReadProjectSloStats(ReadProjectSloStatsRequest) returns (ReadProjectSloStatsResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}:readProjectSloStats"
+    };
+  }
+
+  // Evaluates a stored or inline SLO without saving its configuration.
+  rpc ExplainSlo(ExplainSloRequest) returns (ExplainSloResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:explainSlo"
+      body: "*"
+    };
+  }
+
+  // Ranks distinct children matched by a composite SLO at the requested time.
+  // Rejects a composite that exceeds the limit on the number of input metric series.
+  rpc RankCompositeSloElements(RankCompositeSloElementsRequest) returns (RankCompositeSloElementsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{project_id}:rankCompositeSloElements"
+      body: "*"
+    };
+  }
+
+  rpc SuggestSloLabelNames(SuggestSloLabelNamesRequest) returns (SuggestSloLabelNamesResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos:suggestSloLabelNames"
+    };
+  }
+
+  rpc SuggestSloLabelValues(SuggestSloLabelValuesRequest) returns (SuggestSloLabelValuesResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos:suggestSloLabelValues"
+    };
+  }
+
+  // Returns a bounded set of SLOs with error-budget changes over the requested interval.
+  rpc FindTriggeredSlos(FindTriggeredSlosRequest) returns (FindTriggeredSlosResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/slos:findTriggeredSlos"
+    };
+  }
+}
+
+message GetSloRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the SLO ID or stored slug. When parent_id is set, use the generated child ID.
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the ID or stored slug of the parent multi-SLO when reading a generated child.
+  string parent_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListSlosRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Identifies the parent multi-SLO when reading a generated child.
+  string parent_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Uses the Monium selector syntax. Comma-separated predicates must all match.
+  // For example, `labels.team == "platform"` selects SLOs with that label.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sorts by `name`, `sli`, or `error_budget`; append ` desc` for descending order.
+  string order_by = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Defaults to 10 when omitted or zero. Caps values above 100.
+  int32 page_size = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Uses `next_page_token` from the previous response with the same filters and order.
+  string page_token = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.FieldMask read_mask = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListSlosResponse {
+  repeated Slo slos = 1;
+
+  // Contains one status per entry in slos, in the same order.
+  // Uses EVALUATION_STATUS_NO_DATA when an SLO has no evaluation status.
+  repeated SloEvaluationStatus statuses = 2;
+
+  // Contains one set of evaluation counts per entry in slos, in the same order.
+  // Uses zero counts when evaluation statistics are unavailable.
+  repeated EvaluationStats evaluation_stats = 3;
+
+  // Is empty when no results remain.
+  string next_page_token = 4;
+
+  // Counts all SLOs matching the request selector.
+  int64 total_count = 5;
+}
+
+message CreateSloRequest {
+  option (buf.validate.message).cel = {
+    id: "create_slo.etag"
+    message: "SLO etag must be empty on creation."
+    expression: "!has(this.slo) || this.slo.etag == ''"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "create_slo.project_id"
+    message: "SLO project ID is required."
+    expression: "!has(this.slo) || this.slo.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "create_slo.name"
+    message: "SLO name must not be blank."
+    expression: "!has(this.slo) || this.slo.name.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
+  // Identifies the project where the resource is created through its project_id.
+  Slo slo = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+message UpdateSloRequest {
+  option (buf.validate.message).cel = {
+    id: "update_slo.identity"
+    message: "SLO project ID and ID are required."
+    expression:
+      "has(this.slo) && this.slo.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]') && this.slo.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
+  // Validate the resulting SLO after applying the update mask.
+  Slo slo = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).ignore = IGNORE_ALWAYS
+  ];
+
+  // Replaces all mutable fields when omitted or when it contains only `*`.
+  // An explicitly empty mask checks the resource and any supplied `etag` without writing or changing audit fields.
+  // Other masks update only the specified fields, including resets to defaults.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Records a comment in the resource revision history.
+  string comment = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteSloRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Records a comment in the resource revision history.
+  string comment = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // If non-empty, the token must match the current SLO version at deletion time.
+  // A malformed token returns `INVALID_ARGUMENT`; a mismatch returns `ABORTED` without modifying the SLO.
+  string etag = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadSloStateRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the SLO ID or stored slug. When parent_id is set, use the generated child ID.
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the ID or stored slug of the parent multi-SLO when reading a generated child.
+  string parent_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ReadSloStateResponse {
+  SloEvaluationStatus status = 1;
+}
+
+message ReadSloEvaluationHistoryRequest {
+  option (buf.validate.message).cel = {
+    id: "start_time.before_end_time"
+    message: "The start second must precede the end second."
+    expression:
+      "!has(this.start_time) || !has(this.end_time) || "
+      "int(this.start_time) < int(this.end_time)"
+  };
+
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the SLO ID or stored slug. When parent_id is set, use the generated child ID.
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Accepts the ID or stored slug of the parent multi-SLO when reading a generated child.
+  string parent_id = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the start of the interval. History is read at whole-second precision.
+  google.protobuf.Timestamp start_time = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Sets the end of the interval. Its whole second must be after the start second.
+  google.protobuf.Timestamp end_time = 5 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+message ReadSloEvaluationHistoryResponse {
+  TimeseriesValue target = 1;
+
+  TimeseriesValue sli = 2;
+
+  TimeseriesValue error_budget = 3;
+
+  // Indicates that the service recalculated the metrics instead of reading stored metrics.
+  bool is_calculated = 4;
+}
+
+message ReadMultiSloEvaluationHistoryRequest {
+  option (buf.validate.message).cel = {
+    id: "start_time.before_end_time"
+    message: "The start second must precede the end second."
+    expression:
+      "!has(this.start_time) || !has(this.end_time) || "
+      "int(this.start_time) < int(this.end_time)"
+  };
+
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Identifies the multi-SLO by ID or stored slug.
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Sets the start of the interval. History is read at whole-second precision.
+  google.protobuf.Timestamp start_time = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Sets the end of the interval. Its whole second must be after the start second.
+  google.protobuf.Timestamp end_time = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+}
+
+message ReadMultiSloEvaluationHistoryResponse {
+  // Returns the status history of the child SLOs.
+  repeated TimeseriesValue result_series = 1;
+}
+
+message ReadSloEvaluationStatusesHistoryRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Uses the Monium selector syntax. Comma-separated predicates must all match.
+  // For example, `labels.team == "platform"` selects SLOs with that label.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects the historical times for which to read statuses. Duplicate times are ignored.
+  repeated google.protobuf.Timestamp evaluation_time = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {min_items: 1, max_items: 25, items: {timestamp: {gt: {seconds: 0}}}}
+  ];
+}
+
+message ReadSloEvaluationStatusesHistoryResponse {
+  // Groups statuses by SLO and orders each SLO's statuses by evaluation time.
+  repeated SloEvaluationStatuses slo_statuses = 1;
+}
+
+message ReadProjectSloStatsRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+message ReadProjectSloStatsResponse {
+  int64 count_slo = 1;
+
+  int64 count_ok = 2;
+
+  int64 count_warn = 3;
+
+  int64 count_alarm = 4;
+
+  int64 count_no_data = 5;
+
+  int64 count_error = 6;
+}
+
+message ExplainSloRequest {
+  option (buf.validate.message).cel = {
+    id: "explain_slo.project_id"
+    message: "Inline SLO project ID must be empty or match the request project ID."
+    expression: "!has(this.slo) || this.slo.project_id == '' || this.slo.project_id == this.project_id"
+  };
+
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Requires exactly one source.
+  oneof source {
+    option (buf.validate.oneof).required = true;
+
+    SloReference reference = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Supplies an unsaved model. Its project_id must be empty or match the request project.
+    Slo slo = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  // Defaults to the current time.
+  google.protobuf.Timestamp evaluation_time = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ExplainSloResponse {
+  SloEvaluationStatus status = 1;
+
+  // Returns the series used to evaluate the SLO.
+  repeated TimeseriesValue result_series = 2;
+}
+
+message RankCompositeSloElementsRequest {
+  option (buf.validate.message).cel = {
+    id: "rank_composite_slo.project_id"
+    message: "Inline SLO project ID must be empty or match the request project ID."
+    expression: "!has(this.slo) || this.slo.project_id == '' || this.slo.project_id == this.project_id"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "rank_composite_slo.composite"
+    message: "Inline SLO must be composite."
+    expression:
+      "!has(this.slo) || has(this.slo.composite)"
+  };
+
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Requires exactly one source.
+  oneof source {
+    option (buf.validate.oneof).required = true;
+
+    SloReference reference = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+
+    // Supplies an unsaved composite model. Its project_id must be empty or match the request project.
+    Slo slo = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+
+  google.protobuf.Timestamp evaluation_time = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Defaults to impact.
+  SloSortBy sort_by = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum.defined_only = true
+  ];
+
+  // Defaults to descending order.
+  SortOrder sort_direction = 6 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum.defined_only = true
+  ];
+}
+
+message RankCompositeSloElementsResponse {
+  // Returns each matching child once per project. Unavailable sort values come last.
+  // Ties are ordered by SLO ID and then by project ID, both ascending.
+  repeated CompositeSloElementImpact elements = 1;
+}
+
+message SuggestSloLabelNamesRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Uses the Monium selector syntax. Comma-separated predicates must all match.
+  // For example, `labels.team == "platform"` selects SLOs with that label.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Defaults to 1000 when omitted or zero. Caps values above 1000.
+  int32 page_size = 3 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Matches label names containing this substring, ignoring case.
+  string name_substring = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.FieldMask read_mask = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message SuggestSloLabelNamesResponse {
+  repeated string label_names = 1;
+
+  bool truncated = 2;
+}
+
+message SuggestSloLabelValuesRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Uses the Monium selector syntax. Comma-separated predicates must all match.
+  // For example, `labels.team == "platform"` selects SLOs with that label.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects a label by its exact name.
+  string label_name = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Defaults to 1000 when omitted or zero. Caps values above 1000.
+  int32 page_size = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Matches label values containing this substring, ignoring case.
+  string value_substring = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.FieldMask read_mask = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message SuggestSloLabelValuesResponse {
+  repeated string label_values = 1;
+
+  // Indicates that a matching SLO has an empty value for the requested label.
+  bool absent = 2;
+
+  bool truncated = 3;
+}
+
+message FindTriggeredSlosRequest {
+  option (buf.validate.message).cel = {
+    id: "start_time.before_end_time"
+    message: "The start second must precede the end second."
+    expression:
+      "!has(this.start_time) || !has(this.end_time) || "
+      "int(this.start_time) < int(this.end_time)"
+  };
+
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Uses the Monium selector syntax. Comma-separated predicates must all match.
+  // For example, `labels.team == "platform"` selects SLOs with that label.
+  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
+  string selector = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Sets the start of the interval at whole-second precision.
+  google.protobuf.Timestamp start_time = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Sets the end of the interval. Its whole second must be after the start second.
+  google.protobuf.Timestamp end_time = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Defaults to 1000 when omitted or zero. Caps values above 1000.
+  int32 max_results = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  google.protobuf.FieldMask read_mask = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message FindTriggeredSlosResponse {
+  // Orders results by the change in remaining error budget, largest first.
+  repeated SloStatus statuses = 1;
+}

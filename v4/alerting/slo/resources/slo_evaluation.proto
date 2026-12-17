@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/timestamp.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "SloEvaluationProto";
+option java_package = "monium.api.v4";
+
+// Identifies a stored SLO within the request's project.
+message SloReference {
+  string id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Identifies the parent multi-SLO when referring to a generated child.
+  string parent_id = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message SloEvaluationStatus {
+  EvaluationStatus status_code = 1;
+
+  // Returns the configured target at evaluation time.
+  double target = 2;
+
+  double sli = 3;
+
+  // Returns the remaining error budget as a fraction.
+  double error_budget = 4;
+
+  string status_message = 5;
+}
+
+message SloEvaluationStatuses {
+  string id = 1;
+
+  repeated SloEvaluationStatusAtTime statuses = 2;
+}
+
+message SloEvaluationStatusAtTime {
+  SloEvaluationStatus status = 1;
+
+  // Returns the reference time used for this evaluation.
+  google.protobuf.Timestamp evaluation_time = 2;
+}
+
+message CompositeSloElementImpact {
+  string id = 1;
+
+  string name = 2;
+
+  // Returns the gain in composite SLI on a scale from 0 to 1 if this child became fully successful.
+  // Holds the weights, other children, and event totals fixed. Returns zero when a required input is missing or the effective weight is zero.
+  double impact = 3;
+
+  // Returns the latest child SLI in the composite evaluation window, or zero when unavailable.
+  double sli = 4;
+
+  // Returns the remaining error budget as a fraction over the same window, or zero when unavailable.
+  double error_budget = 5;
+
+  string description = 6;
+
+  // Sums all matching selector weights, using 1 for each unspecified weight. Returns zero if the sum is not finite.
+  double weight = 7;
+
+  // Returns the unweighted count in the child's own SLO window at the requested time, or zero when unavailable.
+  double bad_events = 8;
+
+  // Returns the unweighted count in the child's own SLO window at the requested time, or zero when unavailable.
+  double total_events = 9;
+
+  // Identifies the project that contains the child SLO.
+  string project_id = 10;
+}
+
+message SloStatus {
+  string id = 1;
+
+  string name = 2;
+
+  // Describes how the remaining error budget changed over the requested interval.
+  SloStatusValuesOnInterval error_budget = 3;
+
+  // Describes how the SLI changed over the requested interval.
+  SloStatusValuesOnInterval sli = 4;
+}
+
+message SloStatusValuesOnInterval {
+  double start_value = 1;
+
+  double end_value = 2;
+
+  double diff = 3;
+}

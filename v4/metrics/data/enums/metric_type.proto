@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "MetricTypeProto";
+option java_package = "monium.api.v4";
+
+enum MetricType {
+  METRIC_TYPE_UNSPECIFIED = 0;
+
+  // Gauge with fractional values.
+  METRIC_TYPE_DGAUGE = 1;
+
+  // Gauge with integer values.
+  METRIC_TYPE_IGAUGE = 2;
+
+  METRIC_TYPE_COUNTER = 3;
+
+  METRIC_TYPE_RATE = 4;
+}

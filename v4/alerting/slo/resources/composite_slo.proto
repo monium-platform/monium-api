@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/wrappers.proto";
+import "v4/alerting/slo/enums/slo_evaluation_type.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "CompositeSloProto";
+option java_package = "monium.api.v4";
+
+message CompositeSlo {
+  option (buf.validate.message).cel = {
+    id: "composite_slo.weights"
+    message: "Weights for weighted evaluation must be finite and nonnegative."
+    expression:
+      "!(this.evaluation_type in [1, 2, 3, 4]) || "
+      "this.elements.all(element, !has(element.weight) || "
+      "(!element.weight.isInf() && !element.weight.isNan() && element.weight >= 0.0))"
+  };
+
+  SloEvaluationType evaluation_type = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).enum = {defined_only: true, not_in: [0]}
+  ];
+
+  repeated CompositeSloElements elements = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies the target SLI over the evaluation window.
+  google.protobuf.DoubleValue target = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).double = {gt: 0, lt: 1, finite: true}
+  ];
+}
+
+message CompositeSloElements {
+  // Selects existing SLOs in the indicated project for inclusion in the composite.
+  string selector = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Defaults to 1 when omitted.
+  google.protobuf.DoubleValue weight = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string name = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Searches the composite SLO project when omitted or empty.
+  // An explicitly specified project requires permission to read its SLOs.
+  optional string project_id = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).string.pattern = "^$|[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}

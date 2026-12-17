@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "v4/metrics/data/enums/metric_type.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "TimeseriesValueProto";
+option java_package = "monium.api.v4";
+
+message TimeseriesValue {
+  string alias = 1;
+
+  string name = 2;
+
+  // List of metric labels as `key:value` pairs.
+  map<string, string> labels = 3;
+
+  MetricType type = 4;
+
+  // Stores timestamps as milliseconds since the Unix epoch, in the same order as the values.
+  Int64Vector timestamp_values = 5;
+
+  oneof values {
+    DoubleVector double_values = 6;
+  }
+}
+
+message DoubleVector {
+  repeated double values = 1;
+}
+
+message Int64Vector {
+  repeated int64 values = 1;
+}
