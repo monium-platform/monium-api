@@ -61,16 +61,6 @@ service DashboardService {
     option (google.api.method_signature) = "project_id,id";
   }
 
-  // Deletes between `1` and `100` dashboards atomically. Empty batches or batches exceeding `100` requests
-  // return `INVALID_ARGUMENT`. Any validation, authorization, existence or `etag` failure leaves all
-  // dashboards unchanged. A batch exceeding transaction limits fails as a whole.
-  rpc BatchDeleteDashboards(BatchDeleteDashboardsRequest) returns (google.protobuf.Empty) {
-    option (google.api.http) = {
-      post: "/api/v4/dashboards:batchDelete"
-      body: "*"
-    };
-  }
-
   // Returns distinct label names from dashboards in the project, up to the requested limit. The `selector`
   // filters source dashboards; `text` matches returned names case-insensitively with `*` and `?` wildcards.
   rpc SuggestDashboardLabelNames(SuggestDashboardLabelNamesRequest) returns (SuggestDashboardLabelNamesResponse) {
@@ -222,20 +212,6 @@ message DeleteDashboardRequest {
   // Records the deletion description in dashboard history.
   string comment = 4 [
     (google.api.field_behavior) = OPTIONAL
-  ];
-}
-
-message BatchDeleteDashboardsRequest {
-  // Allows each request to omit its `etag` independently; checks all supplied tokens in the atomic deletion.
-  // Contains between `1` and `100` requests. Repeated targets identified by (`project_id`, `id`) return
-  // `INVALID_ARGUMENT`, even when their `etag` values and comments are identical. Validation precedes
-  // mutation.
-  repeated DeleteDashboardRequest requests = 1 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).repeated = {
-      min_items: 1
-      max_items: 100
-    }
   ];
 }
 
