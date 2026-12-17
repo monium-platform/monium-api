@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
@@ -25,15 +26,30 @@ service AlertEvaluationService {
 }
 
 message ExplainAlertEvaluationRequest {
+  option (buf.validate.message).cel = {
+    id: "sub_alert_id"
+    message: "sub_alert_id requires a saved alert and cannot be combined with sub_alert_labels"
+    expression: "this.sub_alert_id == '' || (has(this.id) && size(this.sub_alert_labels) == 0)"
+  };
+  option (buf.validate.message).cel = {
+    id: "alert.project_id"
+    message: "alert.project_id must be empty or match project_id"
+    expression: "!has(this.alert) || this.alert.project_id == '' || this.alert.project_id == this.project_id"
+  };
+
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   // Requires exactly one evaluation source.
   oneof source {
+    option (buf.validate.oneof).required = true;
+
     // Reads the saved configuration from the project identified by `project_id`.
     string id = 2 [
-      (google.api.field_behavior) = OPTIONAL
+      (google.api.field_behavior) = OPTIONAL,
+      (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
     ];
 
     // Evaluates the supplied configuration without creating or updating an alert.
@@ -58,7 +74,9 @@ message ExplainAlertEvaluationRequest {
   // Selects a saved sub-alert within the alert identified by `id`; cannot be used with inline `alert`.
   // Must not be combined with `sub_alert_labels`.
   string sub_alert_id = 6 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).ignore = IGNORE_IF_ZERO_VALUE,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 

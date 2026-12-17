@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -123,22 +124,26 @@ service AlertService {
 
 message GetAlertRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
 message ListAlertsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   // Limits the number of results in a page.
   int32 page_size = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
   ];
 
   // Use the previous response's next_page_token with the same query. Only page_size may change.
@@ -177,15 +182,51 @@ message ListAlertsResponse {
 }
 
 message CreateAlertRequest {
+  option (buf.validate.message).cel = {
+    id: "alert.project_id"
+    message: "alert.project_id is required"
+    expression: "!has(this.alert) || this.alert.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+  option (buf.validate.message).cel = {
+    id: "alert.id"
+    message: "alert.id must not be blank"
+    expression: "!has(this.alert) || this.alert.id == '' || this.alert.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+  option (buf.validate.message).cel = {
+    id: "alert.name"
+    message: "alert.name is required"
+    expression: "!has(this.alert) || this.alert.name.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+  option (buf.validate.message).cel = {
+    id: "alert.type"
+    message: "alert type is required"
+    expression: "!has(this.alert) || has(this.alert.selector_threshold) || has(this.alert.expression) || "
+                "has(this.alert.threshold) || has(this.alert.alert_from_template) || has(this.alert.anomaly) || "
+                "has(this.alert.slo) || has(this.alert.composite) || has(this.alert.by_log)"
+  };
+
   // Requires project_id to identify the project where the resource is created.
   Alert alert = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
   ];
 }
 
 message UpdateAlertRequest {
+  option (buf.validate.message).cel = {
+    id: "alert.project_id"
+    message: "alert.project_id is required"
+    expression: "!has(this.alert) || this.alert.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+  option (buf.validate.message).cel = {
+    id: "alert.id"
+    message: "alert.id is required"
+    expression: "!has(this.alert) || this.alert.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+  };
+
   Alert alert = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
   ];
 
   // Replaces all mutable fields when absent or set to `*`; an explicitly empty mask performs no update.
@@ -201,11 +242,13 @@ message UpdateAlertRequest {
 
 message DeleteAlertRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   // Records an optional comment for the deletion.
@@ -222,11 +265,13 @@ message DeleteAlertRequest {
 
 message ReadAlertEvaluationStatsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -238,11 +283,13 @@ message ReadAlertEvaluationStatsResponse {
 
 message ReadAlertNotificationStatsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -254,11 +301,13 @@ message ReadAlertNotificationStatsResponse {
 
 message ReadAlertEvaluationStateRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -286,11 +335,13 @@ message ReadAlertEvaluationStateResponse {
 
 message ReadAlertNotificationStateRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -302,7 +353,8 @@ message ReadAlertNotificationStateResponse {
 
 message ReadAlertStatsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -322,29 +374,35 @@ message ReadAlertStatsResponse {
 
 message GetSubAlertRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string alert_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
 message ListSubAlertsRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string alert_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   int32 page_size = 3 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
   ];
 
   // Uses `next_page_token` from the preceding response; empty selects the first page.
@@ -388,15 +446,18 @@ message ListSubAlertsResponse {
 
 message ReadSubAlertEvaluationStateRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string alert_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
@@ -421,15 +482,18 @@ message ReadSubAlertEvaluationStateResponse {
 
 message ReadSubAlertNotificationStateRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string alert_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string id = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
