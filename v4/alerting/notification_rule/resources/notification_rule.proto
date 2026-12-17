@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "v4/alerting/alert/enums/evaluation_status.proto";
+import "v4/alerting/channel/resources/channel_config.proto";
+import "v4/common/resource_audit.proto";
+import "v4/common/resource_management.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "NotificationRuleProto";
+option java_package = "monium.api.v4";
+
+// Routes notifications from matching alerts to project channels and escalation policies.
+message NotificationRule {
+  // Uses a client-supplied ID or generates one if empty on creation.
+  // Repeating creation with the same ID and configuration returns the existing rule.
+  // If that ID exists with different configuration, creation returns `ALREADY_EXISTS`.
+  string id = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = IMMUTABLE,
+    (buf.validate.field).string.pattern = "^[a-zA-Z0-9_.-]{0,64}$",
+    (buf.validate.field).string.not_in = "-"
+  ];
+
+  string project_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (google.api.field_behavior) = IMMUTABLE,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  // Carries an opaque concurrency token. Omit it on creation and pass it back unchanged on update or delete.
+  // A stale token returns `ABORTED`.
+  string etag = 3;
+
+  ResourceManagement resource_management = 4;
+
+  string name = 5 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+
+  string description = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Matches an alert if all predicates in at least one selector group match.
+  // Each group must be nonempty and can contain up to 4,000 characters and 100 predicates.
+  repeated string selectors = 7 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      max_items: 10
+      items: {
+        string: {
+          pattern: "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+          max_len: 4000
+        }
+      }
+    }
+  ];
+
+  // Targets must differ in type, ID, status set, or repeat period. Transitions do not distinguish targets.
+  repeated NotificationRuleTarget targets = 8 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated = {
+      min_items: 1
+      max_items: 10
+    },
+    (buf.validate.field).cel = {
+      id: "targets.unique"
+      message: "targets must be unique by type, ID, status set, and repeat period"
+      expression: "this.all(a, this.exists_one(b, "
+                  "a.channel_id == b.channel_id && a.escalation_id == b.escalation_id && "
+                  "has(a.channel_config_override.channel_config) == has(b.channel_config_override.channel_config) && "
+                  "(!has(a.channel_config_override.channel_config) || ("
+                  "a.channel_config_override.channel_config.repeat_period == b.channel_config_override.channel_config.repeat_period && "
+                  "a.channel_config_override.channel_config.notify_about_statuses.all(s, s in b.channel_config_override.channel_config.notify_about_statuses) && "
+                  "b.channel_config_override.channel_config.notify_about_statuses.all(s, s in a.channel_config_override.channel_config.notify_about_statuses)"
+                  "))))"
+    }
+  ];
+
+  // Keeps the rule configured while suspending its effect on notification routing.
+  bool disabled = 9 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  ResourceAudit resource_audit = 1000 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message NotificationRuleTarget {
+  option (buf.validate.message).cel = {
+    id: "channel_config_override.channel_config"
+    message: "custom channel settings require a channel target"
+    expression: "has(this.channel_id) || !has(this.channel_config_override) || !has(this.channel_config_override.channel_config)"
+  };
+
+  option (buf.validate.message).cel = {
+    id: "transitions.channel_config"
+    message: "transitions require a channel target with an explicit channel config"
+    expression: "this.transitions.size() == 0 || "
+                "(has(this.channel_id) && has(this.channel_config_override) && has(this.channel_config_override.channel_config))"
+  };
+  option (buf.validate.message).cel = {
+    id: "transitions.notify_about_statuses"
+    message: "each transition destination must be listed in notify_about_statuses"
+    expression: "!has(this.channel_config_override) || !has(this.channel_config_override.channel_config) || "
+                "this.transitions.all(transition, !has(transition.to) || "
+                "transition.to in this.channel_config_override.channel_config.notify_about_statuses)"
+  };
+
+  oneof target {
+    option (buf.validate.oneof).required = true;
+
+    // References a channel in the rule's project. Juggler channels are unsupported.
+    string channel_id = 1 [
+      (google.api.field_behavior) = OPTIONAL,
+      (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+    ];
+
+    // References an escalation policy in the rule's project.
+    // If the project does not support escalation targets, you can keep existing ones but cannot add new ones.
+    // Existing escalation targets in such projects send no notifications.
+    string escalation_id = 2 [
+      (google.api.field_behavior) = OPTIONAL,
+      (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+    ];
+  }
+
+  // Uses the target's configured settings when omitted or set to `default_channel_config`.
+  // A channel without configured statuses notifies on all statuses when its settings are inherited.
+  // Only channels accept custom settings. An explicit channel_config with no statuses disables notifications for this target.
+  NotificationChannelOptions channel_config_override = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Specifies transitions for destination statuses in `notify_about_statuses`.
+  // The rule retains `from` even when delivery matches only `to`.
+  // When transition filtering is supported, delivery also matches `from` if specified.
+  repeated NotificationRuleStatusTransition transitions = 4 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).cel = {
+      id: "transitions.unique"
+      message: "transitions must be unique"
+      expression: "this.map(transition, (has(transition.from) ? string(int(transition.from)) : '*') "
+                  "+ ':' + string(int(transition.to))).unique()"
+    }
+  ];
+}
+
+message NotificationRuleStatusTransition {
+  // Matches any previous evaluation status when omitted.
+  optional EvaluationStatus from = 1 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: 0
+    }
+  ];
+
+  optional EvaluationStatus to = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: 0
+    }
+  ];
+}
