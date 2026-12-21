@@ -29,8 +29,10 @@ message MetricAlertSettings {
     (google.api.field_behavior) = OPTIONAL
   ];
 
+  // Extends the lookback for discovering groups. The service returns 0s if omitted on creation.
   google.protobuf.Duration group_by_labels_window = 4 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (google.api.field_behavior) = NON_EMPTY_DEFAULT
   ];
 
   // Controls evaluation when a selector matches no metrics.
