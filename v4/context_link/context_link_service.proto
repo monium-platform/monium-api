@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -63,21 +64,25 @@ service ContextLinkService {
 
 message GetContextLinkRequest {
   string id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string project_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
 message ListContextLinksRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   int32 page_size = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
   ];
 
   // Uses `next_page_token` from the previous response; empty selects the first page.
@@ -103,14 +108,31 @@ message ListContextLinksResponse {
 
 message CreateContextLinkRequest {
   ContextLink context_link = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "context_link.project_id"
+      message: "context_link.project_id is required"
+      expression: "this.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+    }
   ];
 }
 
 message UpdateContextLinkRequest {
   // Requires `id`, `project_id`, and `etag` to identify the link and its expected state.
   ContextLink context_link = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "context_link.project_id"
+      message: "context_link.project_id is required"
+      expression: "this.project_id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+    },
+    (buf.validate.field).cel = {
+      id: "context_link.id"
+      message: "context_link.id is required"
+      expression: "this.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+    }
   ];
 
   // Replaces all mutable fields when omitted or set to `*`.
@@ -123,7 +145,8 @@ message UpdateContextLinkRequest {
 
 message DeleteContextLinkRequest {
   string id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   // Skips the client freshness check when empty; otherwise checks the token atomically with deletion.
@@ -132,13 +155,15 @@ message DeleteContextLinkRequest {
   ];
 
   string project_id = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
 
 message GenerateContextLinksRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   // Supplies labels shared by all source label sets.
