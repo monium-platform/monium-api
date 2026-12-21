@@ -26,4 +26,10 @@ message ResourceAudit {
   google.protobuf.Timestamp update_time = 4 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
+
+  // Identifies the saved revision in the resource's history.
+  // Absent if the resource has no revision history.
+  optional int32 version = 5 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
 }

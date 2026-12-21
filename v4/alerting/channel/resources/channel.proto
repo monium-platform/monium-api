@@ -121,18 +121,11 @@ message Channel {
     ];
   }
 
-  // Identifies the configuration revision in the resource revision history.
-  // Use `etag` for freshness checks on update and delete.
-  // Do not derive an `etag` from this value.
-  int32 version = 25 [
-    (google.api.field_behavior) = OUTPUT_ONLY
-  ];
-
-  bool default_for_project = 26 [
+  bool default_for_project = 25 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated AlertSeverity default_for_alert_severity = 27 [
+  repeated AlertSeverity default_for_alert_severity = 26 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

@@ -95,25 +95,17 @@ message Dashboard {
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
-  // Exposes the numeric revision of this dashboard state for interoperability with
-  // RevisionService snapshot lookup and rollback.
-  // Use `etag` for conditional updates and deletes through DashboardService v4.
-  // Do not derive `etag` from this value or derive this value from `etag`.
-  int32 version = 16 [
-    (google.api.field_behavior) = OUTPUT_ONLY
-  ];
-
   // Specifies the title of the preset from `preset_items` applied when the dashboard is opened.
   // An empty value means that the dashboard has no default preset.
   // The value must match the title of a preset in `preset_items`: a request that renames or removes that preset
   // updates this field too. If several presets share the title, the first one applies.
-  string default_preset_title = 17 [
+  string default_preset_title = 16 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Configures the initial visibility of annotations on charts.
   // If omitted, the client default applies.
-  AnnotationsSettings annotations_settings = 18 [
+  AnnotationsSettings annotations_settings = 17 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

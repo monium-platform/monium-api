@@ -176,12 +176,6 @@ message Alert {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Identifies the saved configuration revision for snapshot lookup and rollback.
-  // Use `etag` for conditional updates and deletes.
-  int64 version = 34 [
-    (google.api.field_behavior) = OUTPUT_ONLY
-  ];
-
   ResourceAudit resource_audit = 1000 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];

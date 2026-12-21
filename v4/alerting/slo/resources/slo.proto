@@ -77,31 +77,25 @@ message Slo {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Identifies the configuration revision in the resource revision history.
-  // Use `etag` for freshness checks on update and delete.
-  int64 version = 9 [
-    (google.api.field_behavior) = OUTPUT_ONLY
-  ];
-
   // Specifies an evaluation window from one hour to 365 days.
-  google.protobuf.Duration period = 10 [
+  google.protobuf.Duration period = 9 [
     (google.api.field_behavior) = REQUIRED,
     (buf.validate.field).required = true,
     (buf.validate.field).duration = {gte: {seconds: 3600}, lte: {seconds: 31536000}}
   ];
 
   // Shifts the evaluation window back by this nonnegative duration to account for delayed metrics.
-  google.protobuf.Duration delay = 11 [
+  google.protobuf.Duration delay = 10 [
     (google.api.field_behavior) = OPTIONAL,
     (buf.validate.field).duration.gte = {seconds: 0}
   ];
 
   // Selects infrastructure events to display on the SLO page.
-  InfraEventSources event_sources = 12 [
+  InfraEventSources event_sources = 11 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  BurnRateEvaluationSettings burn_rate_settings = 13 [
+  BurnRateEvaluationSettings burn_rate_settings = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -109,7 +103,7 @@ message Slo {
   // For event-based SLOs, downsampling can be disabled only for periods up to 7 days.
   // For periods over 7 days, the grid interval must be at least 5 minutes. Over 30 days, it must be at least 1 hour.
   // These limits apply to explicit intervals and intervals derived from max_points. Omit the options for server defaults.
-  Downsampling downsampling_options = 14 [
+  Downsampling downsampling_options = 13 [
     (google.api.field_behavior) = OPTIONAL,
     (buf.validate.field).cel = {
       id: "slo.downsampling_options.mode"
@@ -118,24 +112,24 @@ message Slo {
     }
   ];
 
-  repeated AlertLinkItem links = 15 [
+  repeated AlertLinkItem links = 14 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   oneof type {
     option (buf.validate.oneof).required = true;
 
-    EventBasedSlo event_based = 16 [
+    EventBasedSlo event_based = 15 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    CompositeSlo composite = 17 [
+    CompositeSlo composite = 16 [
       (google.api.field_behavior) = OPTIONAL
     ];
   }
 
   // Returns the stored slug for a legacy SLO when present. Updates preserve the stored value.
-  string slug = 18 [
+  string slug = 17 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
