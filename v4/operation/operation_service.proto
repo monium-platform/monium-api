@@ -3,6 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "annotations/experimental.proto";
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -27,6 +28,7 @@ service OperationService {
 message GetOperationLongRunningRequest {
   // Identifies the operation to return.
   string id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 }
