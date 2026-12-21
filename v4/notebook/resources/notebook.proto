@@ -3,6 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "annotations/terraform.proto";
+import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/common/resource_audit.proto";
 import "v4/common/resource_management.proto";
@@ -22,7 +23,8 @@ message Notebook {
 
   string project_id = 2 [
     (google.api.field_behavior) = REQUIRED,
-    (google.api.field_behavior) = IMMUTABLE
+    (google.api.field_behavior) = IMMUTABLE,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   string etag = 3;

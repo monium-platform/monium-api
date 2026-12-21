@@ -3,6 +3,7 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "annotations/experimental.proto";
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 import "google/api/client.proto";
 import "google/api/field_behavior.proto";
@@ -70,22 +71,26 @@ service NotebookService {
 
 message GetNotebookRequest {
   string id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string project_id = 2 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 }
 
 message ListNotebooksRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Defaults to `100` when omitted or zero; values above `1000` are capped at `1000`.
   int32 page_size = 2 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
   ];
 
   // Uses `next_page_token` from the previous response; empty selects the first page.
@@ -115,13 +120,20 @@ message ListNotebooksResponse {
 
 message CreateNotebookRequest {
   Notebook notebook = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
   ];
 }
 
 message UpdateNotebookRequest {
   Notebook notebook = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true,
+    (buf.validate.field).cel = {
+      id: "notebook.id"
+      message: "notebook.id is required"
+      expression: "this.id.matches(r'[^\\s\\p{Z}\\x0B\\x1C-\\x1F]')"
+    }
   ];
 
   google.protobuf.FieldMask update_mask = 2 [
@@ -131,7 +143,8 @@ message UpdateNotebookRequest {
 
 message DeleteNotebookRequest {
   string id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
   string etag = 2 [
@@ -139,13 +152,15 @@ message DeleteNotebookRequest {
   ];
 
   string project_id = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 }
 
 message SuggestNotebookLabelNamesRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Matches label names containing this glob pattern.
@@ -159,7 +174,8 @@ message SuggestNotebookLabelNamesRequest {
   ];
 
   int64 page_size = 4 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int64.gte = 0
   ];
 
   google.protobuf.FieldMask read_mask = 5 [
@@ -175,7 +191,8 @@ message SuggestNotebookLabelNamesResponse {
 
 message SuggestNotebookLabelValuesRequest {
   string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "^[A-Za-z0-9_.-]{1,80}$"
   ];
 
   // Uses the same notebook selector syntax as `ListNotebooksRequest.selector`.
@@ -185,7 +202,8 @@ message SuggestNotebookLabelValuesRequest {
 
   // Selects a label by its exact name.
   string label_name = 3 [
-    (google.api.field_behavior) = REQUIRED
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
   ];
 
   // Matches label values containing this glob pattern.
@@ -194,7 +212,8 @@ message SuggestNotebookLabelValuesRequest {
   ];
 
   int64 page_size = 5 [
-    (google.api.field_behavior) = OPTIONAL
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int64.gte = 0
   ];
 
   google.protobuf.FieldMask read_mask = 6 [
