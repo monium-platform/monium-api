@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package monium.api.v4;
 
-import "annotations/terraform.proto";
 import "buf/validate/validate.proto";
 import "google/api/field_behavior.proto";
 import "v4/alerting/alert/enums/alert_resource_severity.proto";
@@ -18,7 +17,6 @@ option java_package = "monium.api.v4";
 
 // Stores the configuration used to create template alerts when resource parameters become available.
 message AlertStub {
-  option (monium.api.terraform_data_source) = true;
   // Identifies the request and preserves its creation idempotency key.
   string id = 1 [
     (google.api.field_behavior) = REQUIRED,
