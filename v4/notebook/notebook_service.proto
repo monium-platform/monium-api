@@ -94,6 +94,8 @@ message ListNotebooksRequest {
   ];
 
   // Uses `next_page_token` from the previous response; empty selects the first page.
+  // Keep all query parameters except `page_size` unchanged.
+  // Does not provide a snapshot across pages.
   string page_token = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -107,6 +109,14 @@ message ListNotebooksRequest {
   ];
 
   google.protobuf.FieldMask read_mask = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Orders by one field: `name`, `resource_audit.create_time` or `resource_audit.update_time`.
+  // Defaults to `name` ascending. Accepts ` asc` or ` desc` and ignores extra whitespace.
+  // Compares names lexicographically and timestamps chronologically, breaking ties by `id` in the same direction.
+  // Multiple fields, unknown fields or malformed ordering return `INVALID_ARGUMENT`.
+  string order_by = 6 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
