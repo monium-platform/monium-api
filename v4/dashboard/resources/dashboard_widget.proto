@@ -7,7 +7,6 @@ import public "v4/dashboard/resources/alert_list_widget.proto";
 import public "v4/dashboard/resources/alert_widget.proto";
 import "v4/dashboard/resources/chart_widget.proto";
 import public "v4/dashboard/resources/dashboard_links.proto";
-import public "v4/dashboard/resources/escalation_widget.proto";
 import public "v4/dashboard/resources/group_widget.proto";
 import public "v4/dashboard/resources/iframe_widget.proto";
 import public "v4/dashboard/resources/juggler_widget.proto";
@@ -55,9 +54,6 @@ message Widget {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    EscalationWidget escalation = 9 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
 
     GroupWidget group = 10 [
       (google.api.field_behavior) = OPTIONAL

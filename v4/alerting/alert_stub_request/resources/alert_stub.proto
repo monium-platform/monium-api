@@ -69,17 +69,11 @@ message AlertStubAlertConfig {
     (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
   ];
 
-  repeated NotificationConfig notification_channels = 2 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
   repeated AlertParameter alert_thresholds = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated string escalations = 4 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 }
 
 // Supplies the concrete resource parameters used when instantiating template alerts.

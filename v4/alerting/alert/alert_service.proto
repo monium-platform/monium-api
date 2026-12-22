@@ -79,12 +79,6 @@ service AlertService {
     };
   }
 
-  rpc ReadAlertNotificationState(ReadAlertNotificationStateRequest) returns (ReadAlertNotificationStateResponse) {
-    option (google.api.http) = {
-      post: "/api/v4/projects/{project_id}/alerts/{id}:readAlertNotificationState"
-      body: "*"
-    };
-  }
 
   rpc ReadAlertStats(ReadAlertStatsRequest) returns (ReadAlertStatsResponse) {
     option (google.api.http) = {
@@ -114,12 +108,6 @@ service AlertService {
     };
   }
 
-  rpc ReadSubAlertNotificationState(ReadSubAlertNotificationStateRequest) returns (ReadSubAlertNotificationStateResponse) {
-    option (google.api.http) = {
-      post: "/api/v4/projects/{project_id}/alerts/{alert_id}/subAlerts/{id}:readSubAlertNotificationState"
-      body: "*"
-    };
-  }
 }
 
 message GetAlertRequest {
@@ -333,23 +321,7 @@ message ReadAlertEvaluationStateResponse {
   ];
 }
 
-message ReadAlertNotificationStateRequest {
-  string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
-  ];
 
-  string id = 2 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
-  ];
-}
-
-message ReadAlertNotificationStateResponse {
-  repeated ChannelState channel_states = 1 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-}
 
 message ReadAlertStatsRequest {
   string project_id = 1 [
@@ -415,8 +387,7 @@ message ListSubAlertsRequest {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  // Uses Monium selector syntax: `labels.<key>` and `status` match sub-alert fields;
-  // `notification_status` and `channel_id` match the associated notification states.
+  // Uses Monium selector syntax: `labels.<key>` and `status` match sub-alert fields.
   // Combines predicates with AND; for example `labels.host == "host-1"` or `status == "EVALUATION_STATUS_ALARM"`.
   string selector = 6 [
     (google.api.field_behavior) = OPTIONAL
@@ -476,29 +447,6 @@ message ReadSubAlertEvaluationStateResponse {
   ];
 
   google.protobuf.Timestamp last_evaluation_time = 4 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-}
-
-message ReadSubAlertNotificationStateRequest {
-  string project_id = 1 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
-  ];
-
-  string alert_id = 2 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
-  ];
-
-  string id = 3 [
-    (google.api.field_behavior) = REQUIRED,
-    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
-  ];
-}
-
-message ReadSubAlertNotificationStateResponse {
-  repeated ChannelState channel_states = 1 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
