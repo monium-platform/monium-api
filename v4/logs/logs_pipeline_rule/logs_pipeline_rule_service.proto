@@ -1,0 +1,131 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "v4/logs/logs_pipeline_rule/resources/logs_pipeline_rule.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LogsPipelineRuleServiceProto";
+option java_package = "monium.api.v4";
+
+// Manages the rules of a project log-processing pipeline.
+// A rule is applied only if it is enabled and listed in the order of the project,
+// which is managed by [LogsPipelineOrderService][monium.api.v4.LogsPipelineOrderService].
+service LogsPipelineRuleService {
+  rpc GetLogsPipelineRule(GetLogsPipelineRuleRequest) returns (LogsPipelineRule) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/logsPipelineRules/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id";
+  }
+
+  rpc ListLogsPipelineRules(ListLogsPipelineRulesRequest) returns (ListLogsPipelineRulesResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/projects/{project_id}/logsPipelineRules"
+    };
+    option (google.api.method_signature) = "project_id";
+  }
+
+  rpc CreateLogsPipelineRule(CreateLogsPipelineRuleRequest) returns (LogsPipelineRule) {
+    option (google.api.http) = {
+      post: "/api/v4/projects/{logs_pipeline_rule.project_id}/logsPipelineRules"
+      body: "logs_pipeline_rule"
+    };
+    option (google.api.method_signature) = "logs_pipeline_rule";
+  }
+
+  rpc UpdateLogsPipelineRule(UpdateLogsPipelineRuleRequest) returns (LogsPipelineRule) {
+    option (google.api.http) = {
+      patch: "/api/v4/projects/{logs_pipeline_rule.project_id}/logsPipelineRules/{logs_pipeline_rule.id}"
+      body: "logs_pipeline_rule"
+    };
+    option (google.api.method_signature) = "logs_pipeline_rule,update_mask";
+  }
+
+  rpc DeleteLogsPipelineRule(DeleteLogsPipelineRuleRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/api/v4/projects/{project_id}/logsPipelineRules/{id}"
+    };
+    option (google.api.method_signature) = "project_id,id,etag";
+  }
+}
+
+message GetLogsPipelineRuleRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message ListLogsPipelineRulesRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Defaults to 100. Values greater than 100 are reduced to 100.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Continues a previous request. Allows changing `page_size` between requests.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  google.protobuf.FieldMask read_mask = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  string selector = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListLogsPipelineRulesResponse {
+  repeated LogsPipelineRule logs_pipeline_rules = 1;
+
+  string next_page_token = 2;
+}
+
+message CreateLogsPipelineRuleRequest {
+  // Fails with `ALREADY_EXISTS` if a rule with the same `id` exists in the project.
+  LogsPipelineRule logs_pipeline_rule = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+}
+
+message UpdateLogsPipelineRuleRequest {
+  // Identifies the rule by `project_id` and `id`. Checks `etag` when it is not empty.
+  LogsPipelineRule logs_pipeline_rule = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Selects the mutable fields to update. Defaults to all of them. Accepts `*` for the same behavior.
+  google.protobuf.FieldMask update_mask = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message DeleteLogsPipelineRuleRequest {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  string id = 2 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Checks that the rule has not changed when provided.
+  string etag = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
