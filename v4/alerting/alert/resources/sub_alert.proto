@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package monium.api.v4;
 
-import "annotations/terraform.proto";
 import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
 import "v4/alerting/alert/enums/evaluation_status.proto";
@@ -16,7 +15,6 @@ option java_package = "monium.api.v4";
 
 // Represents the derived state of a virtual child; its configuration belongs to the parent.
 message SubAlert {
-  option (monium.api.terraform_data_source) = true;
   string id = 1 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
