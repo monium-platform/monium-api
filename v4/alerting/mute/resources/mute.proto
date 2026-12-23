@@ -76,10 +76,6 @@ message Mute {
     ];
   }
 
-  // Identifies the service provider that manages the mute; uses `Custom` for user-created mutes.
-  string service_provider = 12 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
   // Filters in ListMutes use `labels.<key>` to match these labels.
   map<string, string> labels = 13 [

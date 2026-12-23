@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package monium.api.v4;
 
+
 option go_package = "github.com/monium/api/v4";
 option java_multiple_files = true;
 option java_outer_classname = "AlertTypeProto";
@@ -19,7 +20,6 @@ enum AlertType {
 
   ALERT_TYPE_THRESHOLD = 3;
 
-  ALERT_TYPE_FROM_TEMPLATE = 4;
 
   ALERT_TYPE_ANOMALY = 5;
 

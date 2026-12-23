@@ -95,7 +95,7 @@ message ListMutesRequest {
   ];
 
   // Matches mute fields using Monium selector syntax, for example `name = "prod-*"` or `status == "ACTIVE"`.
-  // Combines comma-separated predicates with AND. Supports `id`, `name`, `status`, `service_provider`,
+  // Combines comma-separated predicates with AND. Supports `id`, `name`, `status`,
   // `description`, `ticket_id`, `created_by`, `type`, and `labels.<key>`.
   // Everything after `labels.` is the label key, so `labels.config.hash == "abc123"` matches `config.hash`.
   string selector = 5 [
@@ -186,7 +186,8 @@ message UpdateMuteRequest {
       message: "update_mask must contain only mutable fields or a single wildcard"
       expression: "this.paths == ['*'] || this.paths.all(path, path in ["
                   "'resource_management', 'resource_management.managed_by', 'resource_management.managed_link', "
-                  "'name', 'description', 'ticket_id', 'service_provider', 'labels', "
+                  "'name', 'description', 'ticket_id', "
+                  "'labels', "
                   "'selector', 'selector.selectors', 'selector.start_time', 'selector.end_time', 'selector.ttl_base_time', "
                   "'infra_event', 'infra_event.events', 'infra_event.selectors', "
                   "'check_alert', 'check_alert.selectors', 'check_alert.alert_selectors', "

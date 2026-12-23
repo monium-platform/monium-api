@@ -21,7 +21,6 @@
   "v4/alerting/alert/enums/threshold_type.proto":"monium/api/public/v4/alerting/alert/enums/threshold_type.proto",
   "v4/alerting/alert/resources/alert.proto":"monium/api/public/v4/alerting/alert/resources/alert.proto",
   "v4/alerting/alert/resources/alert_downsampling.proto":"monium/api/public/v4/alerting/alert/resources/alert_downsampling.proto",
-  "v4/alerting/alert/resources/alert_from_template.proto":"monium/api/public/v4/alerting/alert/resources/alert_from_template.proto",
   "v4/alerting/alert/resources/alert_links.proto":"monium/api/public/v4/alerting/alert/resources/alert_links.proto",
   "v4/alerting/alert/resources/alert_models.proto":"monium/api/public/v4/alerting/alert/resources/alert_models.proto",
   "v4/alerting/alert/resources/alert_notification.proto":"monium/api/public/v4/alerting/alert/resources/alert_notification.proto",

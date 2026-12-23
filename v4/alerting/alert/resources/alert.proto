@@ -8,7 +8,6 @@ import "v4/alerting/alert/enums/alert_batching_policy.proto";
 import "v4/alerting/alert/enums/alert_severity.proto";
 import "v4/alerting/alert/enums/alert_status.proto";
 import "v4/alerting/alert/enums/alert_type.proto";
-import "v4/alerting/alert/resources/alert_from_template.proto";
 import "v4/alerting/alert/resources/alert_links.proto";
 import "v4/alerting/alert/resources/alert_models.proto";
 import "v4/alerting/alert/resources/alert_notification.proto";
@@ -78,9 +77,6 @@ message Alert {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    AlertFromTemplate alert_from_template = 12 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
 
     AnomalyAlert anomaly = 13 [
       (google.api.field_behavior) = OPTIONAL
@@ -122,13 +118,7 @@ message Alert {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  map<string, string> service_provider_annotations = 23 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
-  map<string, string> service_provider_labels = 24 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
   AlertSeverity severity = 25 [
     (google.api.field_behavior) = OPTIONAL
