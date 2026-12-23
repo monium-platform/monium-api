@@ -80,9 +80,6 @@ message Parameter {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    ProjectParameter project_parameter = 8 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
 
     WorkspaceParameter workspace_parameter = 9 [
       (google.api.field_behavior) = OPTIONAL
@@ -151,13 +148,6 @@ message PresetItem {
   ];
 }
 
-message ProjectParameter {
-  // Restricts the allowed projects; an empty list allows all projects. Uses the first listed project as the
-  // default.
-  repeated string values = 1 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-}
 
 message QueryParameter {
   bool multiselectable = 1 [

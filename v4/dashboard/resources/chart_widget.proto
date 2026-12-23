@@ -8,7 +8,6 @@ import "v4/common/infra_event_sources.proto";
 import "v4/dashboard/enums/chart_freeze_duration.proto";
 import "v4/dashboard/resources/chart_settings.proto";
 import "v4/dashboard/resources/legend_settings.proto";
-import "v4/dashboard/resources/overlay.proto";
 import "v4/dashboard/resources/thresholds.proto";
 import "v4/metrics/data/resources/downsampling.proto";
 
@@ -68,13 +67,7 @@ message ChartWidget {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  InfraEventSources event_sources = 13 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
-  repeated Overlay overlays = 14 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
 
   LegendSettings legend_settings = 15 [
     (google.api.field_behavior) = OPTIONAL

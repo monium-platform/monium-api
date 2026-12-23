@@ -3,13 +3,8 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "google/api/field_behavior.proto";
-import "v4/dashboard/resources/alert_list_widget.proto";
-import "v4/dashboard/resources/alert_widget.proto";
 import "v4/dashboard/resources/chart_widget.proto";
 import "v4/dashboard/resources/dashboard_links.proto";
-import "v4/dashboard/resources/iframe_widget.proto";
-import "v4/dashboard/resources/juggler_widget.proto";
-import "v4/dashboard/resources/slo_list_widget.proto";
 import "v4/dashboard/resources/text_widget.proto";
 import "v4/dashboard/resources/title_widget.proto";
 import "v4/dashboard/resources/widget_layout_position.proto";
@@ -74,25 +69,10 @@ message GroupWidgetChildWidget {
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    AlertWidget alert = 7 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    IframeWidget iframe = 8 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    JugglerWidget juggler = 9 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
 
 
-    AlertListWidget alert_list = 11 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
 
-    SloListWidget slo_list = 12 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
+
+
   }
 }
