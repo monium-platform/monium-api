@@ -1,5 +1,7 @@
 {
   ".":"monium/api/public",
+  "LICENSE":"monium/api/public/LICENSE",
+  "README.md":"monium/api/public/README.md",
   "annotations/experimental.proto":"monium/api/public/annotations/experimental.proto",
   "annotations/operation_info.proto":"monium/api/public/annotations/operation_info.proto",
   "annotations/terraform.proto":"monium/api/public/annotations/terraform.proto",
