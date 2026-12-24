@@ -188,8 +188,7 @@ message CreateAlertRequest {
   option (buf.validate.message).cel = {
     id: "alert.type"
     message: "alert type is required"
-    expression: "!has(this.alert) || has(this.alert.selector_threshold) || has(this.alert.expression) || "
-                "has(this.alert.threshold) || "
+    expression: "!has(this.alert) || has(this.alert.expression) || has(this.alert.threshold) || "
                 "has(this.alert.anomaly) || "
                 "has(this.alert.slo) || has(this.alert.composite) || has(this.alert.by_log)"
   };

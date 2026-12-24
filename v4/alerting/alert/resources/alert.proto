@@ -16,7 +16,6 @@ import "v4/alerting/alert/resources/composite_alert.proto";
 import "v4/alerting/alert/resources/evaluation_stats.proto";
 import "v4/alerting/alert/resources/expression_alert.proto";
 import "v4/alerting/alert/resources/log_alert.proto";
-import "v4/alerting/alert/resources/selector_threshold_alert.proto";
 import "v4/alerting/alert/resources/slo_alert.proto";
 import "v4/alerting/alert/resources/threshold_alert.proto";
 import "v4/common/infra_event_sources.proto";
@@ -63,100 +62,94 @@ message Alert {
   ];
 
   oneof type {
-    // Deprecated: use threshold for new alerts.
-    SelectorThresholdAlert selector_threshold = 9 [
-      deprecated = true,
+    ExpressionAlert expression = 9 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    ExpressionAlert expression = 10 [
-      (google.api.field_behavior) = OPTIONAL
-    ];
-
-    ThresholdAlert threshold = 11 [
+    ThresholdAlert threshold = 10 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
 
-    AnomalyAlert anomaly = 13 [
+    AnomalyAlert anomaly = 12 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    SloAlert slo = 14 [
+    SloAlert slo = 13 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    CompositeAlert composite = 15 [
+    CompositeAlert composite = 14 [
       (google.api.field_behavior) = OPTIONAL
     ];
 
-    LogAlert by_log = 16 [
+    LogAlert by_log = 15 [
       (google.api.field_behavior) = OPTIONAL
     ];
   }
 
   // Defines how a multi-alert combines the states of its sub-alerts.
-  CompositeAlert multi_alert_composite_config = 17 [
+  CompositeAlert multi_alert_composite_config = 16 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  map<string, string> annotations = 18 [
+  map<string, string> annotations = 17 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
 
   // Defines behavior for batching notifications of multi alerts.
-  AlertBatchingPolicy alert_batching_policy = 20 [
+  AlertBatchingPolicy alert_batching_policy = 19 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  FlapSuppressorSettings flap_suppressor_settings = 21 [
+  FlapSuppressorSettings flap_suppressor_settings = 20 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  repeated AlertLinkItem links = 22 [
+  repeated AlertLinkItem links = 21 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
 
 
-  AlertSeverity severity = 25 [
+  AlertSeverity severity = 24 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
 
   // Configures the Infra events displayed on the alert page; accepts service and environment selectors.
-  InfraEventSources infra_event_sources = 27 [
+  InfraEventSources infra_event_sources = 26 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Identifies the configured variant without requiring its configuration in a read mask.
-  AlertType alert_type = 28 [
+  AlertType alert_type = 27 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   // Indicates whether the alert expands into multiple sub-alerts.
-  bool multi_alert = 29 [
+  bool multi_alert = 28 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   // Returns a snapshot of the last known evaluation statistics; reading it does not run evaluation.
-  EvaluationStats evaluation_stats = 30 [
+  EvaluationStats evaluation_stats = 29 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   // Returns a snapshot of notification statistics; reading it does not send notifications.
-  NotificationStats notification_stats = 31 [
+  NotificationStats notification_stats = 30 [
     (google.api.field_behavior) = OUTPUT_ONLY
   ];
 
   // Enables export of alert status transitions to logs.
-  bool status_transition_logs_enabled = 32 [
+  bool status_transition_logs_enabled = 31 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Enables export of notification results to logs.
-  bool notification_logs_enabled = 33 [
+  bool notification_logs_enabled = 32 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
