@@ -17,7 +17,7 @@ option java_package = "monium.api.v4";
 service OperationService {
   option (monium.api.service_experimental) = true;
 
-  rpc GetOperationLongRunning(GetOperationLongRunningRequest) returns (Operation) {
+  rpc GetOperation(GetOperationRequest) returns (Operation) {
     option (google.api.http) = {
       get: "/api/v4/operations/{id}"
     };
@@ -25,7 +25,7 @@ service OperationService {
   }
 }
 
-message GetOperationLongRunningRequest {
+message GetOperationRequest {
   // Identifies the operation to return.
   string id = 1 [
     (google.api.field_behavior) = REQUIRED,
