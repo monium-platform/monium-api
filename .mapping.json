@@ -127,8 +127,6 @@
   "v4/metrics/data/resources/timeseries_value.proto":"monium/api/public/v4/metrics/data/resources/timeseries_value.proto",
   "v4/notebook/notebook_service.proto":"monium/api/public/v4/notebook/notebook_service.proto",
   "v4/notebook/resources/notebook.proto":"monium/api/public/v4/notebook/resources/notebook.proto",
-  "v4/operation/operation_service.proto":"monium/api/public/v4/operation/operation_service.proto",
-  "v4/operation/resources/operation.proto":"monium/api/public/v4/operation/resources/operation.proto",
   "v4/traces/enums/span_status.proto":"monium/api/public/v4/traces/enums/span_status.proto",
   "v4/traces/resources/trace_link.proto":"monium/api/public/v4/traces/resources/trace_link.proto",
   "v4/traces/traces_export/resources/export_trace_entry.proto":"monium/api/public/v4/traces/traces_export/resources/export_trace_entry.proto"
