@@ -8,7 +8,6 @@ import "v4/common/enums/sort_order.proto";
 import "v4/common/enums/unit_format.proto";
 import "v4/common/enums/visibility.proto";
 import "v4/dashboard/enums/chart_interpolation.proto";
-import "v4/dashboard/enums/chart_line_hiding_type.proto";
 import "v4/dashboard/enums/chart_line_style.proto";
 import "v4/dashboard/enums/chart_series_aggregation.proto";
 import "v4/dashboard/enums/chart_series_visualization_type.proto";
@@ -316,73 +315,50 @@ message ChartSeriesOverrideSettings {
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  ChartLineHidingType line_hiding_type = 9 [
-    deprecated = true,
+  Visibility line_visibility_in_legend = 9 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  bool line_hiding_in_legend = 10 [
-    deprecated = true,
+  Visibility line_visibility_in_tooltip = 10 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
-  bool line_hiding_in_tooltip = 11 [
-    deprecated = true,
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  bool line_hiding_in_chart = 12 [
-    deprecated = true,
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  // Replaces deprecated [line_hiding_in_legend][ChartSeriesOverrideSettings.line_hiding_in_legend].
-  Visibility line_visibility_in_legend = 13 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  // Replaces deprecated [line_hiding_in_tooltip][ChartSeriesOverrideSettings.line_hiding_in_tooltip].
-  Visibility line_visibility_in_tooltip = 14 [
-    (google.api.field_behavior) = OPTIONAL
-  ];
-
-  // Replaces deprecated [line_hiding_in_chart][ChartSeriesOverrideSettings.line_hiding_in_chart].
-  Visibility line_visibility_in_chart = 15 [
+  Visibility line_visibility_in_chart = 11 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Overrides the widget fill unless set to [FILL_UNSPECIFIED][Fill.FILL_UNSPECIFIED].
-  Fill fill = 16 [
+  Fill fill = 12 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Specifies fill opacity from `0` to `100` percent. Omission preserves the widget setting; `0` is fully
   // transparent.
-  google.protobuf.Int64Value fill_opacity = 17 [
+  google.protobuf.Int64Value fill_opacity = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Overrides the series unit, or the column unit when matched by [ChartColumnMatcher][].
   // Preserves the widget setting when unspecified.
-  UnitFormat unit_format = 18 [
+  UnitFormat unit_format = 14 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Overrides the series color scheme, or the color scheme of the column cells when matched by
   // [ChartColumnMatcher][]. Omission preserves the widget setting.
-  ChartColorSchemeSettings color_scheme_settings = 19 [
+  ChartColorSchemeSettings color_scheme_settings = 15 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Overrides the thresholds of the series color scheme, or of the column cells when matched by
   // [ChartColumnMatcher][]. Omission preserves the widget thresholds.
-  Thresholds thresholds = 20 [
+  Thresholds thresholds = 16 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
   // Overrides how the cells of a column matched by [ChartColumnMatcher][] show their values.
   // Preserves the widget setting when unspecified.
-  TableCellDisplayMode cell_display_mode = 21 [
+  TableCellDisplayMode cell_display_mode = 17 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }

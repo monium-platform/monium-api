@@ -71,7 +71,6 @@
   "v4/dashboard/enums/bar_chart_stacking.proto":"monium/api/public/v4/dashboard/enums/bar_chart_stacking.proto",
   "v4/dashboard/enums/chart_freeze_duration.proto":"monium/api/public/v4/dashboard/enums/chart_freeze_duration.proto",
   "v4/dashboard/enums/chart_interpolation.proto":"monium/api/public/v4/dashboard/enums/chart_interpolation.proto",
-  "v4/dashboard/enums/chart_line_hiding_type.proto":"monium/api/public/v4/dashboard/enums/chart_line_hiding_type.proto",
   "v4/dashboard/enums/chart_line_style.proto":"monium/api/public/v4/dashboard/enums/chart_line_style.proto",
   "v4/dashboard/enums/chart_series_aggregation.proto":"monium/api/public/v4/dashboard/enums/chart_series_aggregation.proto",
   "v4/dashboard/enums/chart_series_visualization_type.proto":"monium/api/public/v4/dashboard/enums/chart_series_visualization_type.proto",

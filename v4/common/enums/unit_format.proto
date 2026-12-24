@@ -256,16 +256,13 @@ enum UnitFormat {
 
   UNIT_FORMAT_UNIT_DBM = 88;
 
-  // Deprecated: Expresses virtual CPU cores based on CPU time (`vcpu`); use
-  // [UNIT_FORMAT_UNIT_NANOCORE_CPU][UnitFormat.UNIT_FORMAT_UNIT_NANOCORE_CPU].
-  UNIT_FORMAT_UNIT_VIRTUAL_CPU = 89 [
-    deprecated = true
-  ];
+  // Expresses values in gigaohms (`GOhm`).
+  UNIT_FORMAT_UNIT_GIGAOHM = 89;
 
   // Expresses values in messages per second (`mps`).
   UNIT_FORMAT_UNIT_MESSAGES_PER_SECOND = 90;
 
-  // Equals [UNIT_FORMAT_UNIT_VIRTUAL_CPU][UnitFormat.UNIT_FORMAT_UNIT_VIRTUAL_CPU].
+  // Expresses CPU usage in billionths of a CPU core (nanocores).
   UNIT_FORMAT_UNIT_NANOCORE_CPU = 91;
 
   // Equals `1000` [nanocores][UnitFormat.UNIT_FORMAT_UNIT_NANOCORE_CPU].
@@ -320,7 +317,4 @@ enum UnitFormat {
 
   // Expresses values in megaohms (`MOhm`).
   UNIT_FORMAT_UNIT_MEGAOHM = 109;
-
-  // Expresses values in gigaohms (`GOhm`).
-  UNIT_FORMAT_UNIT_GIGAOHM = 110;
 }
