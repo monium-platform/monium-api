@@ -3,7 +3,6 @@ syntax = "proto3";
 package monium.api.v4;
 
 import "google/api/field_behavior.proto";
-import "google/protobuf/wrappers.proto";
 import "v4/common/enums/sort_order.proto";
 import "v4/common/enums/unit_format.proto";
 import "v4/common/enums/visibility.proto";
@@ -86,7 +85,7 @@ message ChartVisualizationSettings {
 
   // Specifies fill opacity from `0` to `100` percent. Omission uses the default opacity for the selected
   // fill; `0` is fully transparent.
-  google.protobuf.Int64Value fill_opacity = 13 [
+  optional int64 fill_opacity = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
@@ -203,7 +202,7 @@ message ChartYAxis {
   ];
 
   // Accepts tick precision from `0` to `7`; omission uses the default precision.
-  google.protobuf.Int64Value precision = 6 [
+  optional int64 precision = 6 [
     (google.api.field_behavior) = OPTIONAL
   ];
 }
@@ -334,7 +333,7 @@ message ChartSeriesOverrideSettings {
 
   // Specifies fill opacity from `0` to `100` percent. Omission preserves the widget setting; `0` is fully
   // transparent.
-  google.protobuf.Int64Value fill_opacity = 13 [
+  optional int64 fill_opacity = 13 [
     (google.api.field_behavior) = OPTIONAL
   ];
 

@@ -53,7 +53,7 @@ message BarChartSettings {
 
   // Specifies category tick label rotation in degrees, from `-90` to `90`. Omission uses automatic fitting,
   // rotation, or hiding.
-  google.protobuf.Int64Value label_rotation = 7 [
+  optional int64 label_rotation = 7 [
     (google.api.field_behavior) = OPTIONAL
   ];
 
