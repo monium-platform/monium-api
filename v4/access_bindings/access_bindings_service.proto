@@ -1,0 +1,171 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "annotations/experimental.proto";
+import "buf/validate/validate.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/field_mask.proto";
+import "v4/access_bindings/resources/access_binding_delta_result.proto";
+import "v4/access_bindings/resources/access_bindings.proto";
+import "v4/access_bindings/resources/access_resource.proto";
+import "v4/access_bindings/resources/localized_role.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AccessBindingsServiceProto";
+option java_package = "monium.api.v4";
+
+// Manages role assignments on service providers, projects, clusters, services, and shards.
+service AccessBindingsService {
+  option (monium.api.service_experimental) = true;
+
+  // Finds subjects with roles on the requested resource and, optionally, on its descendants.
+  rpc SearchAccessBindings(SearchAccessBindingsRequest) returns (SearchAccessBindingsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/accessBindings:search"
+      body: "*"
+    };
+    option (monium.api.method_experimental) = true;
+  }
+
+  // Grants or revokes roles for one subject on one resource. Other assignments stay unchanged.
+  rpc ModifyAccessBindings(ModifyAccessBindingsRequest) returns (ModifyAccessBindingsResponse) {
+    option (google.api.http) = {
+      post: "/api/v4/accessBindings:modify"
+      body: "*"
+    };
+    option (monium.api.method_experimental) = true;
+  }
+
+  // Lists the roles available for assignment on the selected resource, with localized names and descriptions.
+  rpc ListRoles(ListRolesRequest) returns (ListRolesResponse) {
+    option (google.api.http) = {
+      get: "/api/v4/accessBindings/roles"
+    };
+    option (monium.api.method_experimental) = true;
+  }
+}
+
+message SearchAccessBindingsRequest {
+  AccessResource resource = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Searches for subjects using plain text. IAM matches the full subject ID or part of a name, username, or email address.
+  // Leave blank to skip text matching.
+  string search = 2 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Includes roles inherited from ancestor resources where supported. Defaults to `true` if omitted.
+  // Set to `false` to list only direct assignments.
+  optional bool include_inherited = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Includes direct role assignments on the project's clusters, services, and shards.
+  // Applies only to projects. Defaults to `false`.
+  bool include_descendants = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Limits the number of subjects per page.
+  // A subject's roles on a project and its descendants count as one entry and stay on the same page.
+  // Defaults to `100` when omitted or set to `0`. Values above `1000` are capped at `1000`.
+  // Negative values return `INVALID_ARGUMENT`.
+  // (-- TODO: Apply the default before validating the effective page size. IAM requirements --)
+  int32 page_size = 5 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Takes the `next_page_token` from the previous response. Omit it for the first page.
+  string page_token = 6 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects the fields to return for each [AccessBindings][] entry.
+  google.protobuf.FieldMask read_mask = 7 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+
+}
+
+message SearchAccessBindingsResponse {
+  // Groups role assignments by subject.
+  repeated AccessBindings access_bindings = 1;
+
+  // Continues the search on the same resource. An empty token marks the last page.
+  string next_page_token = 2;
+}
+
+message ModifyAccessBindingsRequest {
+  // Selects the resource whose direct assignments change. To revoke an inherited role,
+  // remove the assignment on the ancestor that grants it.
+  AccessResource resource = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Identifies the subject. For an existing assignment, use [subject_id][AccessBindings.subject_id].
+  string subject_id = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+
+  // Requires at least one change. If the request both adds and removes the same role,
+  // the service returns `INVALID_ARGUMENT` and applies no changes.
+  repeated AccessBindingDelta access_binding_deltas = 4 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).repeated.min_items = 1
+  ];
+}
+
+message ModifyAccessBindingsResponse {
+  // Confirms that the request was accepted for asynchronous processing.
+  // When moving a role, wait for revocation to succeed before granting it on another resource.
+  AccessBindingChangesAccepted accepted = 1;
+
+}
+
+message ListRolesRequest {
+  AccessResource resource = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).required = true
+  ];
+
+  // Limits the number of roles returned per page.
+  // Defaults to `100` when omitted or set to `0`. Values above `1000` are capped at `1000`.
+  // Negative values return `INVALID_ARGUMENT`.
+  int32 page_size = 2 [
+    (google.api.field_behavior) = OPTIONAL,
+    (buf.validate.field).int32.gte = 0
+  ];
+
+  // Takes the `next_page_token` from the previous response. Omit it for the first page.
+  string page_token = 3 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Filters roles using an expression over the fields of [LocalizedRole][].
+  string selector = 4 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+
+  // Selects the fields to return for each [LocalizedRole][].
+  google.protobuf.FieldMask read_mask = 5 [
+    (google.api.field_behavior) = OPTIONAL
+  ];
+}
+
+message ListRolesResponse {
+  repeated LocalizedRole roles = 1;
+
+  // Contains the token for the next page. An empty token marks the last page.
+  string next_page_token = 2;
+}

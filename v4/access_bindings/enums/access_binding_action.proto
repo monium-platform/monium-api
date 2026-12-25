@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AccessBindingActionProto";
+option java_package = "monium.api.v4";
+
+// Specifies how to change one role assignment.
+enum AccessBindingAction {
+  // Indicates that no action was specified. Each requested change must specify an add or remove action.
+  ACCESS_BINDING_ACTION_UNSPECIFIED = 0;
+
+  ACCESS_BINDING_ACTION_ADD = 1;
+
+  ACCESS_BINDING_ACTION_REMOVE = 2;
+}

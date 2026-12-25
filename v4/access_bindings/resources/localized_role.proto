@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "LocalizedRoleProto";
+option java_package = "monium.api.v4";
+
+// Describes a role available for assignment on the selected resource.
+message LocalizedRole {
+  // Specifies the role ID to pass in [role_id][AccessBindingDelta.role_id].
+  string role_id = 1;
+  Localization name = 2;
+  Localization description = 3;
+}
+
+// Provides the Russian and English versions of a role name or description.
+// Returns the same value for both languages when IAM supplies a single value.
+message Localization {
+  string ru = 1;
+  string en = 2;
+}

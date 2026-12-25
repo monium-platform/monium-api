@@ -15,3 +15,10 @@ extend google.protobuf.ServiceOptions {
   // must be annotated separately.
   bool service_experimental = 82218;
 }
+
+extend google.protobuf.MethodOptions {
+  // Marks an RPC method as experimental and subject to incompatible changes.
+  // Applies only to the annotated method; its request and response messages
+  // must be annotated separately.
+  bool method_experimental = 82219;
+}

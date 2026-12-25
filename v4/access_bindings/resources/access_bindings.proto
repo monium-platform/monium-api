@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+import "v4/access_bindings/enums/access_binding_action.proto";
+import "v4/access_bindings/resources/access_resource.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AccessBindingsProto";
+option java_package = "monium.api.v4";
+
+// Contains one subject's roles on the requested resource and, optionally, on its descendant resources.
+message AccessBindings {
+  string subject_id = 1;
+
+
+  // Includes one entry per assignment. The same role can appear on multiple resources.
+  repeated RoleAssignment role_assignments = 3;
+}
+
+// Identifies a role and the resource where it applies.
+message RoleAssignment {
+  string role_id = 1 [
+    (google.api.field_behavior) = REQUIRED
+  ];
+
+  // Appears only for inherited roles. An empty message means the ancestor type is unknown.
+  RoleInheritance inheritance = 2 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+
+  // Identifies the resource where the role applies, including when the role is inherited.
+  AccessResource resource = 3 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+message RoleInheritance {
+  // Identifies the type of the ancestor that grants the role, such as `resource-manager.folder`.
+  // Empty if the type is unknown.
+  string resource_type = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
+
+// Requests one change to the subject's roles on the selected resource.
+message AccessBindingDelta {
+  // Specifies the role ID returned by [ListRoles][AccessBindingsService.ListRoles] for the target resource.
+  string role_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+
+  // Changes the direct assignment. The subject can still inherit the same role after removal.
+  AccessBindingAction action = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).enum = {
+      defined_only: true
+      not_in: 0
+    }
+  ];
+
+}

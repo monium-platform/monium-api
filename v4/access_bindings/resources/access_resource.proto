@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "buf/validate/validate.proto";
+import "google/api/field_behavior.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AccessResourceProto";
+option java_package = "monium.api.v4";
+
+// Identifies the scope of a role assignment. Set exactly one resource key.
+message AccessResource {
+  oneof resource_type {
+    option (buf.validate.oneof).required = true;
+
+    ServiceProviderKey service_provider = 1 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+    ProjectKey project = 2 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+    ProjectClusterKey project_cluster = 3 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+    ProjectServiceKey project_service = 4 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+    ShardKey shard = 5 [
+      (google.api.field_behavior) = OPTIONAL
+    ];
+  }
+}
+
+message ServiceProviderKey {
+  string service_provider_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+message ProjectKey {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.min_len = 1
+  ];
+}
+
+message ProjectClusterKey {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+  string cluster_name = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+message ProjectServiceKey {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+  string service_name = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}
+
+// Identifies a shard by the combination of a cluster and a service in the same project.
+message ShardKey {
+  string project_id = 1 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+  string cluster_name = 2 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+  string service_name = 3 [
+    (google.api.field_behavior) = REQUIRED,
+    (buf.validate.field).string.pattern = "[^\\s\\p{Z}\\x0B\\x1C-\\x1F]"
+  ];
+}

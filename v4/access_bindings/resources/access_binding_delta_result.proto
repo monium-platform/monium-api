@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package monium.api.v4;
+
+import "google/api/field_behavior.proto";
+import "google/rpc/status.proto";
+import "v4/access_bindings/enums/access_binding_action.proto";
+
+option go_package = "github.com/monium/api/v4";
+option java_multiple_files = true;
+option java_outer_classname = "AccessBindingDeltaResultProto";
+option java_package = "monium.api.v4";
+
+// Acknowledges the request before the final outcome is known.
+message AccessBindingChangesAccepted {
+  // Identifies the operation that processes the requested changes.
+  string operation_id = 1 [
+    (google.api.field_behavior) = OUTPUT_ONLY
+  ];
+}
