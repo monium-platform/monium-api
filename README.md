@@ -38,7 +38,7 @@ Services marked with the [`service_experimental` annotation](annotations/experim
 <a id="schemas"></a>
 ## Explore the schemas locally
 
-Install Git and [grpcurl](https://github.com/fullstorydev/grpcurl#installation). Run the commands in Bash. To parse the schemas, you'll also need the Google APIs and Protovalidate definitions.
+Install Git, [protoc](https://protobuf.dev/installation/), and [grpcurl](https://github.com/fullstorydev/grpcurl#installation). Run the commands in Bash. To parse the schemas, you'll also need the Google APIs and Protovalidate definitions.
 
 ```bash
 git clone https://github.com/monium-platform/api.git
@@ -47,18 +47,23 @@ git clone --depth 1 https://github.com/googleapis/googleapis.git ../googleapis
 git clone --depth 1 --branch v1.0.0 https://github.com/bufbuild/protovalidate.git ../protovalidate
 ```
 
-From the root of the `api` repository, build a descriptor set. The command lists the services and saves the descriptors to `../monium.protoset`. Run it again whenever you update the schemas.
+From the root of the `api` repository, build `../monium.protoset` from all published schemas and list the services. Rebuild the descriptor set whenever you update the schemas.
 
 ```bash
-proto_args=()
-for proto in v4/*/*_service.proto v4/*/*/*_service.proto; do
-  proto_args+=(-proto "$proto")
-done
+set -e
+protos=()
+while IFS= read -r -d '' proto; do
+  protos+=("$proto")
+done < <(find v4 annotations -type f -name '*.proto' -print0)
 
-grpcurl -import-path . \
-  -import-path ../googleapis \
-  -import-path ../protovalidate/proto/protovalidate \
-  "${proto_args[@]}" -protoset-out ../monium.protoset list
+protoc -I . \
+  -I ../googleapis \
+  -I ../protovalidate/proto/protovalidate \
+  --include_imports \
+  --descriptor_set_out=../monium.protoset \
+  "${protos[@]}"
+
+grpcurl -protoset ../monium.protoset list
 ```
 
 Use `list` with a fully qualified service name to see its methods. Use `describe` to inspect a method signature or the fields of a message. Both commands work offline without an IAM token.

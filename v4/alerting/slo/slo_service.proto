@@ -162,7 +162,6 @@ message ListSlosRequest {
 
   // Uses the Monium selector syntax. Comma-separated predicates must all match.
   // For example, `labels.team == "platform"` selects SLOs with that label.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 3 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -399,7 +398,6 @@ message ReadSloEvaluationStatusesHistoryRequest {
 
   // Uses the Monium selector syntax. Comma-separated predicates must all match.
   // For example, `labels.team == "platform"` selects SLOs with that label.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -541,7 +539,6 @@ message SuggestSloLabelNamesRequest {
 
   // Uses the Monium selector syntax. Comma-separated predicates must all match.
   // For example, `labels.team == "platform"` selects SLOs with that label.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -576,7 +573,6 @@ message SuggestSloLabelValuesRequest {
 
   // Uses the Monium selector syntax. Comma-separated predicates must all match.
   // For example, `labels.team == "platform"` selects SLOs with that label.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];
@@ -628,7 +624,6 @@ message FindTriggeredSlosRequest {
 
   // Uses the Monium selector syntax. Comma-separated predicates must all match.
   // For example, `labels.team == "platform"` selects SLOs with that label.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 2 [
     (google.api.field_behavior) = OPTIONAL
   ];

@@ -146,7 +146,6 @@ message ListAlertsRequest {
 
   // Uses the Monium selector syntax: comma-separated `FIELD PREDICATE VALUE` expressions that must all match.
   // Matches alert fields, for example `name = "prod-*"` or `id == "alert-id"`, and labels such as `labels.team = "api"`.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 5 [
     (google.api.field_behavior) = OPTIONAL
   ];

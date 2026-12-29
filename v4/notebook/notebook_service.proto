@@ -103,7 +103,6 @@ message ListNotebooksRequest {
   // Uses the Monium selector syntax: comma-separated `FIELD PREDICATE VALUE` expressions that must all match.
   // Matches notebook fields, for example `name = "prod-*"` or `id == "notebook-id"`, and labels such as `labels.team = "api"`.
   // Supports glob and regular-expression predicates.
-  // (-- See [selector syntax](https://docs.yandex-team.ru/logs/query/selectors#selector). --)
   string selector = 4 [
     (google.api.field_behavior) = OPTIONAL
   ];
