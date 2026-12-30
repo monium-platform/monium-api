@@ -92,12 +92,16 @@ The following examples use `grpcurl` to send gRPC requests over TLS.
 
 [Build the descriptor set](#schemas) and stay in the `api` directory. Install [jq](https://jqlang.org/download/) and the [Yandex Cloud CLI](https://yandex.cloud/en/docs/cli/quickstart). Configure your `yc` profile for your region and check your [access permissions](https://yandex.cloud/en/docs/monium/security/).
 
-The gRPC endpoint for Russia is `api.monium.yandex.cloud:443`.
+Run the command for your project's region to set the gRPC endpoint.
+
+| Region | Command |
+| --- | --- |
+| Russia | `export MONIUM_ENDPOINT='api.monium.yandex.cloud:443'` |
+| Kazakhstan | `export MONIUM_ENDPOINT='api.monium.yacloudkz.tech:443'` |
 
 Set the Monium project ID. Use `folder__<folder_id>` for a folder project or `cloud__<cloud_id>` for a cloud project. For a standalone project, use its full ID.
 
 ```bash
-export MONIUM_ENDPOINT='api.monium.yandex.cloud:443'
 export PROJECT_ID='folder__<folder_id>'
 export IAM_TOKEN="$(yc iam create-token)"
 ```
